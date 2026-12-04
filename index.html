@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#070a12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>DartMaster 501</title>
@@ -60,8 +60,8 @@
       touch-action: manipulation;
     }
 
-    /* Alle Zahlen-Container (font-mono) nutzen Inter mit gleich breiten Ziffern ohne Punkt/Strich in der 0 */
-    .font-mono {
+    /* Tabellarische Ziffern ohne Punkt oder Schrägstrich in der Null */
+    .font-mono, .num-tabular {
       font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
       font-feature-settings: "tnum" 1, "zero" 0 !important;
       font-variant-numeric: tabular-nums !important;
@@ -75,7 +75,7 @@
       transform: scale(0.97);
     }
 
-    /* Dezente Scrollbars für Modals/Spielerlisten */
+    /* Dezente Scrollbars für Spielerlisten */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -108,7 +108,7 @@
       animation: pulseGlow 2.8s infinite ease-in-out;
     }
 
-    /* Responsive Hochformat-Hinweis für optimale Tablet-Nutzung */
+    /* Hochformat-Hinweis für optimale Tablet-Nutzung */
     @media (max-width: 760px) and (orientation: portrait) {
       #portrait-hint {
         display: flex !important;
@@ -118,7 +118,7 @@
 </head>
 <body class="bg-arena-950 text-slate-100 flex flex-col h-[100dvh] w-full overflow-hidden">
 
-  <!-- Optionaler Hinweis bei sehr schmalem Hochformat -->
+  <!-- Optionaler Hinweis im schmalen Hochformat -->
   <div id="portrait-hint" class="hidden fixed top-0 left-0 right-0 z-40 bg-amber-500/95 text-slate-950 text-xs font-bold py-1.5 px-4 items-center justify-center gap-2 shadow-lg">
     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16M7 4v16M17 4v16" />
@@ -127,15 +127,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 1: SETUP SCREEN (Spielerwahl, Profil-Erstellung & Match-Start)   -->
+  <!-- VIEW 1: SETUP SCREEN (Spielerwahl, Löschen, Profil-Erstellung & Start)-->
   <!-- ===================================================================== -->
-  <section id="setup-screen" class="flex flex-col h-[100dvh] w-full max-w-7xl mx-auto p-4 md:p-6 justify-between gap-4">
+  <section id="setup-screen" class="flex flex-col h-[100dvh] w-full max-w-7xl mx-auto p-3.5 md:p-5 justify-between gap-3.5">
 
     <!-- Header Setup -->
-    <header class="flex items-center justify-between bg-arena-900/90 border border-arena-700/70 rounded-2xl px-5 py-3.5 shadow-xl shrink-0">
-      <div class="flex items-center gap-3.5">
-        <!-- Dartboard Logo SVG -->
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50">
+    <header class="flex items-center justify-between bg-arena-900/95 border border-arena-700/80 rounded-2xl px-4 md:px-5 py-3 shadow-xl shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
           <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="9" />
             <circle cx="12" cy="12" r="5" />
@@ -144,99 +143,95 @@
           </svg>
         </div>
         <div>
-          <h1 class="text-xl md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+          <h1 class="text-lg md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
             DartMaster <span class="text-emerald-400">501</span>
           </h1>
-          <p class="text-xs text-slate-400 font-medium">Klassisches 501 Double Out • 2-Spieler Tablet-Arena</p>
+          <p class="text-[11px] md:text-xs text-slate-400 font-medium">501 Double Out • 2-Spieler Tablet-Arena</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <!-- Sprachausgabe Toggle im Setup -->
-        <button id="btn-setup-toggle-voice" type="button" title="Deutscher Dart-Caller an/aus" class="flex items-center gap-2 bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-sm px-3.5 py-2.5 rounded-xl transition shadow-md">
-          <svg id="setup-icon-voice-on" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-          </svg>
-          <svg id="setup-icon-voice-off" class="w-5 h-5 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3zM3 3l18 18" />
-          </svg>
-          <span class="hidden sm:inline">Stimme</span>
+      <div class="flex items-center gap-2 md:gap-2.5">
+        <!-- Toggle-Button im Header für die deutsche Sprachausgabe ('Caller: AN / AUS') -->
+        <button id="btn-setup-toggle-voice" type="button" class="flex items-center gap-2 bg-arena-800 hover:bg-arena-700 text-slate-100 border border-arena-700 font-bold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition shadow-md">
+          <span id="setup-voice-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="setup-voice-label">Caller: AN</span>
         </button>
 
-        <button id="btn-open-new-player" type="button" class="flex items-center gap-2 bg-arena-800 hover:bg-arena-700 text-emerald-400 border border-emerald-500/30 font-bold text-sm md:text-base px-4 py-2.5 rounded-xl transition shadow-md">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <!-- Button '+ Neuer Spieler' -->
+        <button id="btn-open-new-player" type="button" class="flex items-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs md:text-sm px-4 py-2.5 rounded-xl transition shadow-md">
+          <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          <span>Neuer Spieler</span>
+          <span>+ Neuer Spieler</span>
         </button>
       </div>
     </header>
 
-    <!-- Hauptbereich Setup: Spieler 1 vs Spieler 2 -->
-    <main class="grid grid-cols-1 md:grid-cols-11 gap-4 flex-1 min-h-0">
+    <!-- Hauptbereich Setup: Spieler 1 (links) vs Spieler 2 (rechts) -->
+    <main class="grid grid-cols-1 md:grid-cols-11 gap-3.5 flex-1 min-h-0">
 
       <!-- Spieler 1 Auswahl-Panel -->
-      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
-        <div class="flex items-center justify-between mb-3 shrink-0">
+      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-3.5 md:p-4 flex flex-col min-h-0 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5 shrink-0">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-xs uppercase tracking-wider border border-emerald-500/30">Spieler 1</span>
             <span id="starter-badge-0" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center gap-1">
-              <span>🎯</span> Anwurf
+              <span>🎯</span> Beginnt
             </span>
           </div>
-          <span class="text-xs text-slate-400 font-medium">Profil antippen</span>
+          <span class="text-xs text-slate-400 font-medium">Profil wählen oder löschen</span>
         </div>
 
         <!-- Ausgewählter Spieler 1 Vorschau -->
-        <div id="selected-p1-card" class="bg-arena-850 border border-emerald-500/40 rounded-xl p-3.5 mb-3 shrink-0"></div>
+        <div id="selected-p1-card" class="bg-arena-850 border border-emerald-500/45 rounded-xl p-3 mb-2.5 shrink-0"></div>
 
-        <!-- Liste verfügbarer Spieler für Slot 1 -->
-        <div id="p1-profile-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1 content-start"></div>
+        <!-- Liste aller Spielerprofile für Slot 1 -->
+        <div id="p1-profile-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
       </div>
 
-      <!-- Mitte: VS & Anwurf wechseln -->
-      <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-3 shrink-0">
-        <div class="w-12 h-12 rounded-2xl bg-arena-850 border border-arena-700 flex items-center justify-center font-black text-slate-400 text-sm shadow-inner">
+      <!-- Mitte: VS & Anwurf-Umschalter ('Wer beginnt?') -->
+      <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-2.5 shrink-0">
+        <div class="w-11 h-11 rounded-2xl bg-arena-850 border border-arena-700 flex items-center justify-center font-black text-slate-400 text-xs shadow-inner">
           VS
         </div>
-        <button id="btn-swap-starter" type="button" title="Anwurf wechseln" class="flex md:flex-col items-center justify-center gap-1.5 bg-arena-800 hover:bg-arena-700 text-amber-400 border border-amber-500/30 px-3 py-2.5 rounded-xl font-bold text-xs transition shadow-md">
+        <button id="btn-swap-starter" type="button" title="Anwurf wechseln" class="flex md:flex-col items-center justify-center gap-1.5 bg-arena-800 hover:bg-arena-700 text-amber-300 border border-amber-500/35 px-3 py-2.5 rounded-xl font-bold text-xs transition shadow-md">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
           </svg>
-          <span class="text-center leading-tight">Anwurf<br class="hidden md:inline" /> wechseln</span>
+          <span class="text-center leading-tight">Wer<br class="hidden md:inline" /> beginnt?</span>
         </button>
       </div>
 
       <!-- Spieler 2 Auswahl-Panel -->
-      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-4 flex flex-col min-h-0 shadow-xl">
-        <div class="flex items-center justify-between mb-3 shrink-0">
+      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-3.5 md:p-4 flex flex-col min-h-0 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5 shrink-0">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-extrabold text-xs uppercase tracking-wider border border-sky-500/30">Spieler 2</span>
             <span id="starter-badge-1" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center gap-1">
-              <span>🎯</span> Anwurf
+              <span>🎯</span> Beginnt
             </span>
           </div>
-          <span class="text-xs text-slate-400 font-medium">Profil antippen</span>
+          <span class="text-xs text-slate-400 font-medium">Profil wählen oder löschen</span>
         </div>
 
         <!-- Ausgewählter Spieler 2 Vorschau -->
-        <div id="selected-p2-card" class="bg-arena-850 border border-sky-500/40 rounded-xl p-3.5 mb-3 shrink-0"></div>
+        <div id="selected-p2-card" class="bg-arena-850 border border-sky-500/45 rounded-xl p-3 mb-2.5 shrink-0"></div>
 
-        <!-- Liste verfügbarer Spieler für Slot 2 -->
-        <div id="p2-profile-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1 content-start"></div>
+        <!-- Liste aller Spielerprofile für Slot 2 -->
+        <div id="p2-profile-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
       </div>
 
     </main>
 
     <!-- Footer Setup: Match Starten -->
-    <footer class="shrink-0 flex items-center justify-between gap-4 bg-arena-900/90 border border-arena-700/70 rounded-2xl px-5 py-3 shadow-xl">
-      <div id="setup-footer-status" class="hidden sm:flex items-center gap-3 text-xs text-slate-400">
+    <footer class="shrink-0 flex items-center justify-between gap-4 bg-arena-900/95 border border-arena-700/80 rounded-2xl px-4 md:px-5 py-3 shadow-xl">
+      <div id="setup-footer-status" class="hidden sm:flex items-center gap-2.5 text-xs text-slate-400">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <span>Modus: <strong class="text-slate-200">501 Double Out</strong> • Deutscher Dart-Caller & Lokaler Speicher aktiv</span>
+        <span>Modus: <strong class="text-slate-200">501 Double Out</strong> • Deutscher Dart-Caller & Lokaler Speicher bereit</span>
       </div>
-      <button id="btn-start-match" type="button" class="w-full sm:w-auto flex-1 sm:flex-initial sm:min-w-[300px] bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-black text-lg md:text-xl py-3.5 px-8 rounded-xl shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-3 transition">
+      <button id="btn-start-match" type="button" class="w-full sm:w-auto flex-1 sm:flex-initial sm:min-w-[300px] bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-black text-base md:text-lg py-3 px-8 rounded-xl shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2.5 transition">
         <span>501 Match starten</span>
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
         </svg>
       </button>
@@ -245,39 +240,44 @@
 
 
   <!-- ===================================================================== -->
-  <!-- VIEW 2: GAME SCREEN (501 Board - 100dvh, kein Scrollen)               -->
+  <!-- VIEW 2: GAME SCREEN (501 Double-Out Arena - 100dvh, kein Scrollen)    -->
   <!-- ===================================================================== -->
   <section id="game-screen" class="hidden flex-col h-[100dvh] w-full p-3 md:p-4 gap-3 overflow-hidden">
 
     <!-- Top-Bar / Kopfzeile -->
-    <header class="flex items-center justify-between bg-arena-900 border border-arena-700/80 rounded-2xl px-4 py-2.5 shrink-0 shadow-lg">
-      <!-- Links: App-Titel & Leg-Anzeige -->
-      <div class="flex items-center gap-3 md:gap-4">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-black text-sm">
-            501
-          </div>
-          <span class="font-black text-base md:text-lg tracking-tight text-white hidden sm:inline">DartMaster <span class="text-emerald-400">501</span></span>
-        </div>
+    <header class="flex items-center justify-between bg-arena-900 border border-arena-700/80 rounded-2xl px-3.5 md:px-4 py-2.5 shrink-0 shadow-lg">
+      <!-- Links: Zurück-zum-Setup-Button & Leg-Anzeige -->
+      <div class="flex items-center gap-2.5 md:gap-3.5">
+        <button id="btn-back-setup" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+          </svg>
+          <span>Setup</span>
+        </button>
 
         <div class="h-6 w-px bg-arena-700"></div>
 
         <!-- Leg & Spielstand -->
-        <div class="flex items-center gap-2.5 bg-arena-950/80 border border-arena-700/80 px-3.5 py-1.5 rounded-xl">
-      <!-- Rechts: Aktions-Buttons (Stimme, Ton, Undo, Neues Leg, Setup) -->
+        <div class="flex items-center gap-2.5 bg-arena-950/90 border border-arena-700/80 px-3.5 py-1.5 rounded-xl">
+          <span id="game-leg-label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Leg 1</span>
+          <span class="text-slate-600">|</span>
+          <div class="flex items-center gap-1.5 font-mono font-black text-sm md:text-base">
+            <span id="leg-score-p1" class="text-emerald-400">0</span>
+            <span class="text-slate-500">:</span>
+            <span id="leg-score-p2" class="text-sky-400">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rechts: Caller-Sprachausgabe-Toggle, Sound-Toggle und 'Neues Leg'-Button -->
       <div class="flex items-center gap-2">
-        <!-- Deutsche Sprachausgabe (Caller) Toggle -->
-        <button id="btn-toggle-voice" type="button" title="Deutscher Dart-Caller an/aus" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 text-slate-200 font-bold text-xs md:text-sm transition">
-          <svg id="icon-voice-on" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-          </svg>
-          <svg id="icon-voice-off" class="w-5 h-5 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3zM3 3l18 18" />
-          </svg>
-          <span class="hidden md:inline">Caller</span>
+        <!-- Caller-Sprachausgabe-Toggle -->
+        <button id="btn-toggle-voice" type="button" title="Deutscher Dart-Caller an/aus" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 text-slate-200 font-bold text-xs md:text-sm transition">
+          <span id="game-voice-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="game-voice-label">Caller: AN</span>
         </button>
 
-        <!-- Audio Mute/Unmute -->
+        <!-- Sound-Toggle -->
         <button id="btn-toggle-audio" type="button" title="Klick-Töne an/aus" class="p-2.5 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 text-slate-200 transition">
           <svg id="icon-audio-on" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
@@ -287,28 +287,12 @@
           </svg>
         </button>
 
-        <!-- Undo -->
-        <button id="btn-undo" type="button" disabled class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-35 disabled:pointer-events-none text-amber-300 border border-amber-500/40 font-bold text-xs md:text-sm transition">
-          <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-          </svg>
-          <span>Rückgängig</span>
-        </button>
-
         <!-- Neues Leg -->
-        <button id="btn-reset-leg" type="button" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
-          <svg class="w-4 h-4 md:w-5 md:h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-reset-leg" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
           </svg>
-          <span class="hidden sm:inline">Neues Leg</span>
-        </button>
-
-        <!-- Zurück zum Setup -->
-        <button id="btn-back-setup" type="button" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
-          <svg class="w-4 h-4 md:w-5 md:h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-          </svg>
-          <span>Spieler</span>
+          <span>Neues Leg</span>
         </button>
       </div>
     </header>
@@ -321,7 +305,6 @@
 
         <!-- SPIELER 1 KARTE -->
         <article id="card-player-0" class="relative flex flex-col justify-between bg-arena-900 border-2 border-emerald-500 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden active-player-card">
-          <!-- Aktiver Spieler Indikator Banner -->
           <div class="flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <div id="game-p0-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl shrink-0 overflow-hidden border border-white/15"></div>
@@ -351,10 +334,10 @@
             </div>
           </div>
 
-          <!-- Kennzahlen Footer (Average, Darts, Letzte Aufnahme) -->
+          <!-- Kennzahlen Footer (Leg-Average, Darts, Letzter Wurf) -->
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-arena-700/80 shrink-0 text-center">
             <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">3-Dart Ø</span>
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Leg-Ø</span>
               <span id="game-p0-avg" class="font-mono font-extrabold text-sm md:text-lg text-emerald-400">0.0</span>
             </div>
             <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
@@ -370,7 +353,6 @@
 
         <!-- SPIELER 2 KARTE -->
         <article id="card-player-1" class="relative flex flex-col justify-between bg-arena-900/75 border-2 border-arena-700/80 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden">
-          <!-- Aktiver Spieler Indikator Banner -->
           <div class="flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
               <div id="game-p1-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl shrink-0 overflow-hidden border border-white/15"></div>
@@ -400,10 +382,10 @@
             </div>
           </div>
 
-          <!-- Kennzahlen Footer (Average, Darts, Letzte Aufnahme) -->
+          <!-- Kennzahlen Footer (Leg-Average, Darts, Letzter Wurf) -->
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-arena-700/80 shrink-0 text-center">
             <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">3-Dart Ø</span>
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Leg-Ø</span>
               <span id="game-p1-avg" class="font-mono font-extrabold text-sm md:text-lg text-sky-400">0.0</span>
             </div>
             <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
@@ -419,7 +401,7 @@
 
       </div>
 
-      <!-- RECHTE SEITE: Schnellauswahl (Top-Scores) & Ziffernblock -->
+      <!-- RECHTE SEITE: Schnellauswahl (Top-Scores) & Ziffernblock + Undo -->
       <div class="col-span-12 lg:col-span-5 flex flex-col gap-3 h-full min-h-0">
 
         <!-- 1. SCHNELLAUSWAHL (Top-Scores des aktuell aktiven Spielers) -->
@@ -429,9 +411,8 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
               </svg>
-              <span>Top-Scores • <span id="quick-scores-player-name" class="text-white">Spieler 1</span></span>
+              <span>Schnellauswahl (Top-Scores) • <span id="quick-scores-player-name" class="text-white">Spieler 1</span></span>
             </span>
-            <span class="text-[11px] text-slate-400 font-medium">1-Tipp Buchung</span>
           </div>
 
           <!-- 6 dynamische Schnellauswahl-Buttons -->
@@ -440,18 +421,28 @@
           </div>
         </div>
 
-        <!-- 2. EINGABE-VORSCHAU & NUMPAD -->
+        <!-- 2. EINGABE-VORSCHAU, UNDO & NUMPAD -->
         <div class="bg-arena-900 border border-arena-700/80 rounded-2xl p-3 flex flex-col flex-1 min-h-0 shadow-lg">
 
-          <!-- Live-Eingabe Display -->
-          <div id="input-display-box" class="bg-arena-950 border-2 border-arena-700 rounded-xl px-4 py-2 mb-2.5 flex items-center justify-between shrink-0">
-            <div class="flex flex-col">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">3-Dart Aufnahme</span>
-              <span id="input-validation-hint" class="text-xs font-semibold text-slate-500">Wert eingeben oder Top-Score wählen</span>
+          <!-- Live-Eingabe Display + Rückgängig (Undo) Button -->
+          <div class="flex items-stretch gap-2 mb-2.5 shrink-0">
+            <div id="input-display-box" class="flex-1 bg-arena-950 border-2 border-arena-700 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0">
+              <div class="flex flex-col min-w-0 pr-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">3-Dart Aufnahme</span>
+                <span id="input-validation-hint" class="text-xs font-semibold text-slate-500 truncate">Wert eingeben oder Top-Score wählen</span>
+              </div>
+              <div id="input-value-display" class="font-mono font-black text-3xl md:text-4xl text-slate-500 tracking-wider text-right shrink-0">
+                0
+              </div>
             </div>
-            <div id="input-value-display" class="font-mono font-black text-3xl md:text-4xl text-white tracking-wider min-w-[80px] text-right">
-              0
-            </div>
+
+            <!-- Rückgängig (Undo) Button -->
+            <button id="btn-undo" type="button" disabled title="Letzten Wurf rückgängig machen" class="px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-35 disabled:pointer-events-none text-amber-300 border border-amber-500/40 font-extrabold text-xs flex flex-col items-center justify-center gap-1 transition shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+              </svg>
+              <span>Undo</span>
+            </button>
           </div>
 
           <!-- Ziffernblock 1-9, C, 0, OK -->
@@ -492,7 +483,7 @@
   <!-- ===================================================================== -->
   <!-- OVERLAY: BUST FEEDBACK BANNER                                         -->
   <!-- ===================================================================== -->
-  <div id="bust-overlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-rose-950/35 backdrop-blur-[2px]">
+  <div id="bust-overlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-rose-950/40 backdrop-blur-[2px]">
     <div class="bg-rose-600 text-white border-4 border-rose-300 rounded-3xl px-10 py-6 shadow-2xl text-center animate-shake">
       <div class="text-5xl md:text-6xl font-black tracking-widest uppercase">BUST!</div>
       <div id="bust-reason-text" class="text-sm md:text-base font-bold text-rose-100 mt-1">Überworfen – Punktestand bleibt bestehen</div>
@@ -556,21 +547,16 @@
       </div>
 
       <form id="form-new-player" class="space-y-4">
-        <!-- Name -->
         <div>
           <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Spielername</label>
           <input id="input-player-name" type="text" maxlength="18" required placeholder="z. B. Lukas" class="w-full bg-arena-950 border border-arena-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-white font-bold outline-none" />
         </div>
 
-        <!-- Avatar-Auswahl: Farbe/Icon oder eigenes Bild -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Avatar-Farbe wählen</label>
-          <div id="avatar-color-picker" class="grid grid-cols-6 gap-2">
-            <!-- Farb-Buttons per JS -->
-          </div>
+          <div id="avatar-color-picker" class="grid grid-cols-6 gap-2"></div>
         </div>
 
-        <!-- Optionaler Bild-Upload mit Vorschau -->
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Oder eigenes Profilbild (optional)</label>
           <div class="flex items-center gap-3 bg-arena-950 border border-arena-700 rounded-xl p-2.5">
@@ -595,22 +581,22 @@
 
 
   <!-- ===================================================================== -->
-  <!-- MODAL: BESTÄTIGUNGS-DIALOG (Statt nativem confirm())                  -->
+  <!-- MODAL: BESTÄTIGUNGS-DIALOG (Spieler löschen / Leg zurücksetzen)       -->
   <!-- ===================================================================== -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-arena-900 border border-arena-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <h3 id="confirm-modal-title" class="text-lg font-black text-white mb-2">Aktion bestätigen</h3>
-      <p id="confirm-modal-text" class="text-sm text-slate-400 mb-5">Möchtest du das aktuelle Leg wirklich neu starten?</p>
+      <h3 id="confirm-modal-title" class="text-lg font-black text-white mb-2">Spieler wirklich löschen?</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-400 mb-5">Möchtest du dieses Profil wirklich entfernen?</p>
       <div class="flex gap-3">
         <button id="btn-confirm-cancel" type="button" class="flex-1 py-3 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 font-bold">Abbrechen</button>
-        <button id="btn-confirm-ok" type="button" class="flex-1 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">Bestätigen</button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black">Löschen</button>
       </div>
     </div>
   </div>
 
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: Spiellogik, Checkout-Tabelle, Audio & DataStore           -->
+  <!-- JAVASCRIPT: Spiellogik, Checkout-Tabelle, Caller, Audio & DataStore   -->
   <!-- ===================================================================== -->
   <script>
     /**
@@ -662,29 +648,23 @@
       3: "1 D1", 2: "D1"
     };
 
-    // Unmögliche 3-Dart-Aufnahmen (über 180 oder Bogey-Summen mit 3 Darts)
     const IMPOSSIBLE_3_DART_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
-
-    // Unmögliche Finishes unter 170 (Bogey-Zahlen für Double Out)
     const BOGEY_FINISHES = new Set([169, 168, 166, 165, 163, 162, 159]);
-
-    // Standard-Schnellauswahl als Fallback für neue Spieler
     const DEFAULT_QUICK_SCORES = [26, 41, 45, 60, 85, 100];
 
-    // Avatar-Farbpalette für cleane Profile
     const AVATAR_COLORS = [
-      { id: 'emerald', bg: 'bg-emerald-600', hex: '#059669' },
-      { id: 'sky',     bg: 'bg-sky-600',     hex: '#0284c7' },
-      { id: 'amber',   bg: 'bg-amber-600',   hex: '#d97706' },
-      { id: 'rose',    bg: 'bg-rose-600',    hex: '#e11d48' },
-      { id: 'violet',  bg: 'bg-violet-600',  hex: '#7c3aed' },
-      { id: 'teal',    bg: 'bg-teal-600',    hex: '#0d9488' }
+      { id: 'emerald', bg: 'bg-emerald-600' },
+      { id: 'sky',     bg: 'bg-sky-600' },
+      { id: 'amber',   bg: 'bg-amber-600' },
+      { id: 'rose',    bg: 'bg-rose-600' },
+      { id: 'violet',  bg: 'bg-violet-600' },
+      { id: 'teal',    bg: 'bg-teal-600' }
     ];
 
 
     /**
      * =========================================================================
-     * 2. WEB AUDIO API FEEDBACK (Dezente Klick- & Ereignis-Sounds)
+     * 2. WEB AUDIO API FEEDBACK
      * =========================================================================
      */
     const SoundFX = {
@@ -716,25 +696,18 @@
           gain.connect(this.ctx.destination);
           osc.start();
           osc.stop(this.ctx.currentTime + duration);
-        } catch (e) {
-          // Audio-Fehler still abfangen
-        }
+        } catch (e) {}
       },
 
-      tap() {
-        this.playTone(520, 0.035, 'triangle', 0.1);
-      },
-
+      tap() { this.playTone(520, 0.035, 'triangle', 0.1); },
       confirm() {
         this.playTone(680, 0.06, 'sine', 0.14);
         setTimeout(() => this.playTone(920, 0.08, 'sine', 0.12), 45);
       },
-
       bust() {
         this.playTone(210, 0.18, 'sawtooth', 0.14);
         setTimeout(() => this.playTone(155, 0.24, 'sawtooth', 0.14), 120);
       },
-
       win() {
         this.playTone(523.25, 0.12, 'triangle', 0.16);
         setTimeout(() => this.playTone(659.25, 0.12, 'triangle', 0.16), 110);
@@ -746,7 +719,7 @@
 
     /**
      * =========================================================================
-     * 2B. DEUTSCHER DART-CALLER (Web Speech API - window.speechSynthesis)
+     * 3. DEUTSCHER DART-CALLER (Web Speech API - de-DE / de-CH)
      * =========================================================================
      */
     const VoiceCaller = {
@@ -758,23 +731,18 @@
         const pickVoice = () => {
           const voices = window.speechSynthesis.getVoices();
           if (!voices || voices.length === 0) return;
-          // Bevorzugt deutsche Stimmen (de-DE, de-CH, de-AT)
           this.selectedVoice =
-            voices.find(v => v.lang === 'de-DE' && (v.name.includes('Google') || v.name.includes('Anna') || v.name.includes('Markus') || v.localService)) ||
-            voices.find(v => v.lang === 'de-DE') ||
+            voices.find(v => (v.lang === 'de-DE' || v.lang === 'de-CH') && v.localService) ||
+            voices.find(v => v.lang === 'de-DE' || v.lang === 'de-CH') ||
             voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) ||
             null;
         };
-
         pickVoice();
         if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
           window.speechSynthesis.onvoiceschanged = pickVoice;
         }
       },
 
-      /**
-       * Wandelt Zahlen (0-180) in natürliche deutsche Dart-Caller-Ansagen um
-       */
       numberToGermanSpeech(n) {
         if (n === 180) return 'Hundertachtzig!';
         if (n === 140) return 'Hundertvierzig!';
@@ -786,52 +754,41 @@
         const teens = ['zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
         const tens = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
 
-        const convertBelow100 = (num) => {
+        const below100 = (num) => {
           if (num === 0) return '';
           if (num === 1) return 'eins';
           if (num < 10) return ones[num];
           if (num < 20) return teens[num - 10];
           const t = Math.floor(num / 10);
           const o = num % 10;
-          if (o === 0) return tens[t];
-          return `${ones[o]}und${tens[t]}`;
+          return o === 0 ? tens[t] : `${ones[o]}und${tens[t]}`;
         };
 
         if (n < 100) {
-          const word = convertBelow100(n);
-          return word.charAt(0).toUpperCase() + word.slice(1);
+          const w = below100(n);
+          return w.charAt(0).toUpperCase() + w.slice(1);
         }
-
-        const rest = n - 100;
-        const restWord = convertBelow100(rest);
-        return `Hundert${restWord}`;
+        return `Hundert${below100(n - 100)}`;
       },
 
       speak(text, rate = 1.04, pitch = 1.0) {
         if (!this.enabled || !('speechSynthesis' in window)) return;
         try {
-          // Laufende Ansage sofort abbrechen, damit sich nichts staut
           window.speechSynthesis.cancel();
-
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = (this.selectedVoice && this.selectedVoice.lang) ? this.selectedVoice.lang : 'de-DE';
-          if (this.selectedVoice) {
-            utterance.voice = this.selectedVoice;
-          }
+          if (this.selectedVoice) utterance.voice = this.selectedVoice;
           utterance.rate = rate;
           utterance.pitch = pitch;
           utterance.volume = 1.0;
-
           window.speechSynthesis.speak(utterance);
-        } catch (err) {
-          // Sprachausgabe-Fehler auf restriktiven Browsern still abfangen
-        }
+        } catch (err) {}
       },
 
       announceScore(score) {
         const phrase = this.numberToGermanSpeech(score);
-        const emphasisPitch = score >= 140 ? 1.12 : (score >= 100 ? 1.06 : 1.0);
-        this.speak(phrase, 1.04, emphasisPitch);
+        const pitch = score >= 140 ? 1.12 : (score >= 100 ? 1.06 : 1.0);
+        this.speak(phrase, 1.04, pitch);
       },
 
       announceBust() {
@@ -846,11 +803,11 @@
 
     /**
      * =========================================================================
-     * 3. DATASTORE (Kapselung von localStorage – bereit für Supabase-Austausch)
+     * 4. DATASTORE (Kapselung von localStorage Key 'dartmaster_v2' – Supabase-ready)
      * =========================================================================
      */
     const DataStore = {
-      STORAGE_KEY: 'dartmaster_v1',
+      STORAGE_KEY: 'dartmaster_v2',
 
       state: {
         players: [],
@@ -866,10 +823,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.players)) {
-              this.state = {
-                ...this.state,
-                ...parsed
-              };
+              this.state = { ...this.state, ...parsed };
               SoundFX.enabled = this.state.audioEnabled !== false;
               VoiceCaller.enabled = this.state.voiceEnabled !== false;
               this.ensureValidSelection();
@@ -877,10 +831,10 @@
             }
           }
         } catch (err) {
-          console.warn('Fehler beim Laden aus localStorage, lade Standarddaten:', err);
+          console.warn('Fehler beim Laden aus localStorage:', err);
         }
 
-        // 3 vordefinierte Dummy-Spieler zum sofortigen Testen
+        // 2 Beispielspieler zum sofortigen Testen
         this.state.players = [
           {
             id: 'p_marc',
@@ -899,15 +853,6 @@
             totalPoints: 4310,
             totalDarts: 234,
             scoreCounts: { '41': 15, '60': 14, '26': 11, '81': 6, '45': 5, '140': 3 }
-          },
-          {
-            id: 'p_sarah',
-            name: 'Sarah',
-            avatarColor: 'amber',
-            avatarImage: null,
-            totalPoints: 3960,
-            totalDarts: 210,
-            scoreCounts: { '60': 16, '85': 10, '100': 8, '57': 7, '45': 6, '26': 4 }
           }
         ];
         this.state.selectedPlayerIds = ['p_marc', 'p_liam'];
@@ -921,7 +866,7 @@
         try {
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
         } catch (err) {
-          console.warn('Speichern in localStorage fehlgeschlagen (evtl. Speicherlimit):', err);
+          console.warn('Speichern fehlgeschlagen:', err);
         }
       },
 
@@ -933,9 +878,6 @@
         return this.state.players.find(p => p.id === id) || null;
       },
 
-      /**
-       * Stellt sicher, dass selectedPlayerIds nach dem Löschen oder Hinzufügen gültig sind
-       */
       ensureValidSelection() {
         const players = this.state.players;
         if (players.length === 0) {
@@ -952,8 +894,8 @@
           id0 = players[0].id;
         }
         if (!players.some(p => p.id === id1) || id1 === id0) {
-          const alternative = players.find(p => p.id !== id0);
-          id1 = alternative ? alternative.id : null;
+          const alt = players.find(p => p.id !== id0);
+          id1 = alt ? alt.id : null;
         }
         this.state.selectedPlayerIds = [id0, id1];
       },
@@ -974,70 +916,28 @@
         return newPlayer;
       },
 
-      /**
-       * Löscht ein Spielerprofil dauerhaft aus dem DataStore und bereinigt die aktive Auswahl
-       */
       deletePlayer(playerId) {
         this.state.players = this.state.players.filter(p => p.id !== playerId);
         this.ensureValidSelection();
         this.save();
       },
 
-      save() {
-        try {
-          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
-        } catch (err) {
-          console.warn('Speichern in localStorage fehlgeschlagen (evtl. Speicherlimit):', err);
-        }
-      },
-
-      getPlayers() {
-        return this.state.players;
-      },
-
-      getPlayerById(id) {
-        return this.state.players.find(p => p.id === id) || this.state.players[0];
-      },
-
-      addPlayer({ name, avatarColor, avatarImage }) {
-        const newPlayer = {
-          id: 'p_' + Date.now(),
-          name: name.trim(),
-          avatarColor: avatarColor || 'emerald',
-          avatarImage: avatarImage || null,
-          totalPoints: 0,
-          totalDarts: 0,
-          scoreCounts: {}
-        };
-        this.state.players.push(newPlayer);
-        this.save();
-        return newPlayer;
-      },
-
-      /**
-       * Aktualisiert Langzeit-Statistiken und persönliche Top-Scores nach einem gültigen Wurf
-       */
       recordPlayerTurn(playerId, scoredPoints, dartsUsed = 3) {
         const player = this.getPlayerById(playerId);
         if (!player) return;
         player.totalPoints = (player.totalPoints || 0) + scoredPoints;
         player.totalDarts = (player.totalDarts || 0) + dartsUsed;
-
         if (!player.scoreCounts) player.scoreCounts = {};
         const key = String(scoredPoints);
         player.scoreCounts[key] = (player.scoreCounts[key] || 0) + 1;
         this.save();
       },
 
-      /**
-       * Macht eine gebuchte Aufnahme in den Langzeit-Statistiken wieder rückgängig (für Undo)
-       */
       revertPlayerTurn(playerId, scoredPoints, dartsUsed = 3) {
         const player = this.getPlayerById(playerId);
         if (!player) return;
         player.totalPoints = Math.max(0, (player.totalPoints || 0) - scoredPoints);
         player.totalDarts = Math.max(0, (player.totalDarts || 0) - dartsUsed);
-
         if (player.scoreCounts) {
           const key = String(scoredPoints);
           if (player.scoreCounts[key] > 1) {
@@ -1049,21 +949,16 @@
         this.save();
       },
 
-      /**
-       * Liefert die 6 häufigsten 3-Dart-Scores des Spielers, aufgefüllt mit Standardwerten
-       */
       getTopScoresForPlayer(playerId) {
         const player = this.getPlayerById(playerId);
         const counts = (player && player.scoreCounts) ? player.scoreCounts : {};
 
-        // Nach Häufigkeit absteigend sortieren
         const sorted = Object.entries(counts)
           .map(([scoreStr, count]) => ({ score: Number(scoreStr), count }))
           .filter(item => item.count > 0 && item.score >= 0 && item.score <= 180)
           .sort((a, b) => b.count - a.count || b.score - a.score)
           .map(item => item.score);
 
-        // Auf 6 Einträge mit Fallback-Scores auffüllen (ohne Duplikate)
         const result = [...sorted.slice(0, 6)];
         for (const fallback of DEFAULT_QUICK_SCORES) {
           if (result.length >= 6) break;
@@ -1083,19 +978,18 @@
 
     /**
      * =========================================================================
-     * 4. AKTIVES MATCH & SPIELZUSTAND (501 Double Out)
+     * 5. AKTIVES MATCH & SPIELZUSTAND (501 Double Out)
      * =========================================================================
      */
     const MatchEngine = {
       active: false,
       legNumber: 1,
       legWins: [0, 0],
-      starterIndex: 0,      // Wer dieses Leg angeworfen hat (0 oder 1)
-      currentTurnIndex: 0,  // Wer gerade am Wurf ist (0 oder 1)
-      inputBuffer: '',      // Aktuelle Ziffern-Eingabe im Numpad
-      history: [],          // Stack für komplettes Undo
+      starterIndex: 0,
+      currentTurnIndex: 0,
+      inputBuffer: '',
+      history: [],
 
-      // Zustand der beiden Spieler im laufenden Leg
       legPlayers: [
         { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 },
         { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 }
@@ -1111,7 +1005,6 @@
 
       resetCurrentLeg(keepStarter = false) {
         if (!keepStarter) {
-          // Im nächsten Leg wechselt der Anwurf automatisch
           this.starterIndex = this.starterIndex === 0 ? 1 : 0;
         }
         this.currentTurnIndex = this.starterIndex;
@@ -1134,9 +1027,6 @@
         return true;
       },
 
-      /**
-       * Verarbeitet eine 3-Dart-Aufnahme für den aktuellen Spieler
-       */
       submitScore(rawScore) {
         const score = Number(rawScore);
         if (!this.isValid3DartScore(score)) {
@@ -1148,7 +1038,6 @@
         const playerProfile = DataStore.getPlayerById(DataStore.state.selectedPlayerIds[idx]);
         const newRemaining = pState.remaining - score;
 
-        // Snapshot vor dem Zug für Undo sichern
         const snapshot = {
           turnIndex: idx,
           playerId: playerProfile.id,
@@ -1157,13 +1046,11 @@
           wasBust: false
         };
 
-        // 1. Prüfung auf BUST (unter 0, genau 1, oder 0 auf einer Bogey-Zahl)
         const isImpossibleZeroFinish = (newRemaining === 0 && BOGEY_FINISHES.has(pState.remaining));
         if (newRemaining < 0 || newRemaining === 1 || isImpossibleZeroFinish) {
           snapshot.wasBust = true;
           this.history.push(snapshot);
 
-          // Bei Bust zählen 3 geworfene Darts ohne Punkteabzug
           pState.dartsThrown += 3;
           pState.lastScore = 'BUST';
           this.inputBuffer = '';
@@ -1176,7 +1063,6 @@
           return { status: 'bust', reason };
         }
 
-        // 2. Gültiger Wurf (kein Bust)
         snapshot.recordedScore = score;
         this.history.push(snapshot);
 
@@ -1188,11 +1074,9 @@
           pState.highestScore = score;
         }
 
-        // Langzeitstatistik & Top-Scores im DataStore aktualisieren
         DataStore.recordPlayerTurn(playerProfile.id, score, 3);
         this.inputBuffer = '';
 
-        // 3. Prüfung auf LEG-GEWINN (Rest === 0)
         if (newRemaining === 0) {
           this.legWins[idx] += 1;
           return {
@@ -1202,29 +1086,22 @@
           };
         }
 
-        // 4. Normaler Spielerwechsel
         this.currentTurnIndex = idx === 0 ? 1 : 0;
         return { status: 'ok', score };
       },
 
-      /**
-       * Macht die letzte Aufnahme vollständig rückgängig
-       */
       undo() {
         if (this.history.length === 0) return false;
         const lastAction = this.history.pop();
         const idx = lastAction.turnIndex;
 
-        // Leg-Zustand wiederherstellen
         this.legPlayers[idx] = { ...lastAction.prevLegPlayer };
         this.currentTurnIndex = idx;
         this.inputBuffer = '';
 
-        // Falls es kein Bust war, auch den DataStore-Zähler zurücksetzen
         if (!lastAction.wasBust && lastAction.recordedScore !== null) {
           DataStore.revertPlayerTurn(lastAction.playerId, lastAction.recordedScore, 3);
         }
-
         return true;
       }
     };
@@ -1232,13 +1109,14 @@
 
     /**
      * =========================================================================
-     * 5. UI RENDERING & INTERAKTIONEN
+     * 6. UI RENDERING & INTERAKTIONEN
      * =========================================================================
      */
     const UI = {
       selectedNewAvatarColor: 'emerald',
       uploadedPhotoDataUrl: null,
       confirmCallback: null,
+      confirmBtnColorClass: 'bg-rose-600 hover:bg-rose-500 text-white',
 
       init() {
         DataStore.init();
@@ -1246,12 +1124,9 @@
         this.bindEvents();
         this.renderSetupScreen();
         this.updateAudioIcons();
-        this.updateVoiceIcons();
+        this.updateVoiceButtons();
       },
 
-      /**
-       * Erzeugt HTML für einen Spieler-Avatar (Foto oder Initialen mit Farbhintergrund)
-       */
       renderAvatarHTML(player, textSizeClass = 'text-lg') {
         if (player && player.avatarImage) {
           return `<img src="${player.avatarImage}" alt="${this.escapeHTML(player.name)}" class="w-full h-full object-cover" />`;
@@ -1283,7 +1158,7 @@
         const p1 = p1Id ? DataStore.getPlayerById(p1Id) : null;
         const p2 = p2Id ? DataStore.getPlayerById(p2Id) : null;
 
-        // Anwurf-Badges aktualisieren
+        // Anwurf-Badges
         const badge0 = document.getElementById('starter-badge-0');
         const badge1 = document.getElementById('starter-badge-1');
         if (DataStore.state.starterIndex === 0) {
@@ -1294,11 +1169,11 @@
           badge1.classList.remove('hidden');
         }
 
-        // Ausgewählte Spieler-Vorschaukarten (inkl. Fallback bei < 2 Spielern)
+        // Ausgewählte Spieler-Vorschaukarten
         document.getElementById('selected-p1-card').innerHTML = this.buildSelectedPlayerSummaryHTML(p1, 'emerald', 1);
         document.getElementById('selected-p2-card').innerHTML = this.buildSelectedPlayerSummaryHTML(p2, 'sky', 2);
 
-        // Start-Button und Status-Hinweis prüfen
+        // Start-Button Status
         const startBtn = document.getElementById('btn-start-match');
         const footerStatus = document.getElementById('setup-footer-status');
         if (players.length < 2 || !p1 || !p2) {
@@ -1311,100 +1186,108 @@
           startBtn.disabled = false;
           footerStatus.innerHTML = `
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span>Modus: <strong class="text-slate-200">501 Double Out</strong> • Deutscher Dart-Caller & Lokaler Speicher aktiv</span>
+            <span>Modus: <strong class="text-slate-200">501 Double Out</strong> • Deutscher Dart-Caller & Lokaler Speicher bereit</span>
           `;
         }
 
-        // Auswahllisten für Slot 1 und Slot 2
+        // Auswahllisten für Slot 1 und Slot 2 rendern
         const list1 = document.getElementById('p1-profile-list');
         const list2 = document.getElementById('p2-profile-list');
         list1.innerHTML = '';
         list2.innerHTML = '';
 
         if (players.length === 0) {
-          const emptyHint = `<div class="col-span-full text-center py-6 px-3 rounded-xl border border-dashed border-arena-700 text-slate-400 text-xs">Noch keine Spieler vorhanden. Tippe oben auf <strong class="text-emerald-400">+ Neuer Spieler</strong>.</div>`;
+          const emptyHint = `<div class="text-center py-6 px-3 rounded-xl border border-dashed border-arena-700 text-slate-400 text-xs">Noch keine Spieler vorhanden. Tippe oben auf <strong class="text-emerald-400">+ Neuer Spieler</strong>.</div>`;
           list1.innerHTML = emptyHint;
           list2.innerHTML = emptyHint;
           return;
         }
 
         players.forEach(player => {
-          // Eintrag für Spieler 1 Liste
           const isSelected1 = p1 && player.id === p1.id;
           const isTakenBy2 = p2 && player.id === p2.id;
-          list1.appendChild(this.buildProfileSelectButton(player, 0, isSelected1, isTakenBy2));
+          list1.appendChild(this.buildProfileSelectRow(player, 0, isSelected1, isTakenBy2));
 
-          // Eintrag für Spieler 2 Liste
           const isSelected2 = p2 && player.id === p2.id;
           const isTakenBy1 = p1 && player.id === p1.id;
-          list2.appendChild(this.buildProfileSelectButton(player, 1, isSelected2, isTakenBy1));
+          list2.appendChild(this.buildProfileSelectRow(player, 1, isSelected2, isTakenBy1));
         });
       },
 
       buildSelectedPlayerSummaryHTML(player, accent, slotNumber) {
         if (!player) {
           return `
-            <div class="flex items-center justify-between gap-3 py-2 px-1">
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-arena-900 border border-dashed border-arena-700 flex items-center justify-center text-slate-500 font-black">?</div>
-                <div>
-                  <h3 class="font-bold text-sm text-slate-300">Spieler ${slotNumber} fehlt</h3>
-                  <p class="text-xs text-slate-500">Bitte oben „+ Neuer Spieler“ anlegen</p>
-                </div>
+            <div class="flex items-center gap-3 py-1.5 px-1">
+              <div class="w-12 h-12 rounded-2xl bg-arena-900 border border-dashed border-arena-700 flex items-center justify-center text-slate-500 font-black">?</div>
+              <div>
+                <h3 class="font-bold text-sm text-slate-300">Spieler ${slotNumber} fehlt</h3>
+                <p class="text-xs text-slate-500">Bitte oben „+ Neuer Spieler“ anlegen</p>
               </div>
             </div>
           `;
         }
 
         const avg = DataStore.getOverallAverage(player);
-        const topScores = DataStore.getTopScoresForPlayer(player.id).slice(0, 4);
+        const top3Scores = DataStore.getTopScoresForPlayer(player.id).slice(0, 3);
         const accentText = accent === 'emerald' ? 'text-emerald-400' : 'text-sky-400';
 
         return `
-          <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/15 shadow-md">
-              ${this.renderAvatarHTML(player, 'text-xl')}
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl overflow-hidden shrink-0 border border-white/15 shadow-md">
+              ${this.renderAvatarHTML(player, 'text-lg')}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <h3 class="font-black text-lg text-white truncate">${this.escapeHTML(player.name)}</h3>
+                <h3 class="font-black text-base md:text-lg text-white truncate">${this.escapeHTML(player.name)}</h3>
                 <span class="font-mono font-extrabold text-sm ${accentText} shrink-0">Ø ${avg}</span>
               </div>
-              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                <span class="text-[11px] text-slate-400 font-semibold">Top:</span>
-                ${topScores.map(s => `<span class="px-2 py-0.5 rounded-md bg-arena-900 border border-arena-700 font-mono font-bold text-xs text-slate-200">${s}</span>`).join('')}
+              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                <span class="text-[11px] text-slate-400 font-semibold">Top 3:</span>
+                ${top3Scores.map(s => `<span class="px-2 py-0.5 rounded-md bg-arena-900 border border-arena-700 font-mono font-bold text-xs text-slate-200">${s}</span>`).join('')}
               </div>
             </div>
           </div>
         `;
       },
 
-      buildProfileSelectButton(player, slotIndex, isSelected, isTakenByOther) {
-        const wrapper = document.createElement('div');
+      /**
+       * Erzeugt eine Spielerkarte in der Auswahlliste inklusive Top-3-Scores
+       * und einem gut sichtbaren roten Papierkorb-Löschbutton (`btn-delete-player`)
+       */
+      buildProfileSelectRow(player, slotIndex, isSelected, isTakenByOther) {
+        const row = document.createElement('div');
         const avg = DataStore.getOverallAverage(player);
+        const top3 = DataStore.getTopScoresForPlayer(player.id).slice(0, 3);
 
-        let borderClass = 'border-arena-700/80 bg-arena-850/70 hover:bg-arena-800';
+        let borderClass = 'border-arena-700/80 bg-arena-850/80 hover:bg-arena-800';
         if (isSelected) {
           borderClass = slotIndex === 0
             ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/50'
             : 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50';
         } else if (isTakenByOther) {
-          borderClass = 'border-arena-800 bg-arena-950/50 opacity-60';
+          borderClass = 'border-arena-800 bg-arena-950/60 opacity-70';
         }
 
-        wrapper.className = `flex items-center justify-between gap-1.5 p-2 rounded-xl border transition ${borderClass}`;
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${borderClass}`;
 
         // Linker Bereich: Spieler auswählen
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
-        selectBtn.className = 'flex items-center gap-2.5 flex-1 min-w-0 text-left py-0.5 px-0.5';
+        selectBtn.className = 'flex items-center gap-3 flex-1 min-w-0 text-left';
         selectBtn.innerHTML = `
           <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10">
             ${this.renderAvatarHTML(player, 'text-sm')}
           </div>
           <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm text-white truncate">${this.escapeHTML(player.name)}</div>
-            <div class="text-[11px] font-mono text-slate-400">Ø ${avg} ${isTakenByOther ? '• Gegner' : ''}</div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm md:text-base text-white truncate">${this.escapeHTML(player.name)}</span>
+              <span class="text-xs font-mono font-bold text-slate-300 shrink-0">Ø ${avg}</span>
+            </div>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="text-[10px] text-slate-400">Top:</span>
+              ${top3.map(s => `<span class="px-1.5 py-0.2 rounded bg-arena-900/90 border border-arena-700/80 font-mono text-[11px] font-bold text-slate-300">${s}</span>`).join('')}
+              ${isTakenByOther ? '<span class="ml-1 text-[10px] font-bold text-amber-400">• Gegner</span>' : ''}
+            </div>
           </div>
         `;
 
@@ -1413,7 +1296,6 @@
           const currentIds = [...DataStore.state.selectedPlayerIds];
           const otherSlot = slotIndex === 0 ? 1 : 0;
 
-          // Falls das Profil bereits beim anderen Spieler gewählt ist, tauschen wir sauber
           if (currentIds[otherSlot] === player.id) {
             currentIds[otherSlot] = currentIds[slotIndex];
           }
@@ -1423,13 +1305,14 @@
           this.renderSetupScreen();
         });
 
-        // Rechter Bereich: Lösch-Button (Papierkorb-Icon) mit Bestätigungsdialog
+        // Rechter Bereich: Gut sichtbarer roter Papierkorb-Löschbutton (`btn-delete-player`)
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.title = `${player.name} löschen`;
-        deleteBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition shrink-0';
+        deleteBtn.setAttribute('aria-label', `${player.name} löschen`);
+        deleteBtn.className = 'btn-delete-player w-10 h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 hover:text-rose-300 border border-rose-500/40 flex items-center justify-center transition shrink-0 shadow-sm';
         deleteBtn.innerHTML = `
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         `;
@@ -1440,6 +1323,8 @@
           this.openConfirmModal(
             'Spieler wirklich löschen?',
             `Das Profil „${player.name}“ inklusive aller gespeicherten Top-Scores und Statistiken wird dauerhaft entfernt.`,
+            'Löschen',
+            'bg-rose-600 hover:bg-rose-500 text-white',
             () => {
               DataStore.deletePlayer(player.id);
               this.renderSetupScreen();
@@ -1447,76 +1332,9 @@
           );
         });
 
-        wrapper.appendChild(selectBtn);
-        wrapper.appendChild(deleteBtn);
-        return wrapper;
-      },
-
-      buildSelectedPlayerSummaryHTML(player, accent) {
-        const avg = DataStore.getOverallAverage(player);
-        const topScores = DataStore.getTopScoresForPlayer(player.id).slice(0, 4);
-        const accentText = accent === 'emerald' ? 'text-emerald-400' : 'text-sky-400';
-
-        return `
-          <div class="flex items-center gap-3.5">
-            <div class="w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-white/15 shadow-md">
-              ${this.renderAvatarHTML(player, 'text-xl')}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-black text-lg text-white truncate">${this.escapeHTML(player.name)}</h3>
-                <span class="font-mono font-extrabold text-sm ${accentText} shrink-0">Ø ${avg}</span>
-              </div>
-              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                <span class="text-[11px] text-slate-400 font-semibold">Top:</span>
-                ${topScores.map(s => `<span class="px-2 py-0.5 rounded-md bg-arena-900 border border-arena-700 font-mono font-bold text-xs text-slate-200">${s}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      buildProfileSelectButton(player, slotIndex, isSelected, isTakenByOther) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const avg = DataStore.getOverallAverage(player);
-
-        let borderClass = 'border-arena-700/80 bg-arena-850/70 hover:bg-arena-800';
-        if (isSelected) {
-          borderClass = slotIndex === 0
-            ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/50'
-            : 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50';
-        } else if (isTakenByOther) {
-          borderClass = 'border-arena-800 bg-arena-950/50 opacity-45';
-        }
-
-        btn.className = `flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition ${borderClass}`;
-        btn.innerHTML = `
-          <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10">
-            ${this.renderAvatarHTML(player, 'text-sm')}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="font-bold text-sm text-white truncate">${this.escapeHTML(player.name)}</div>
-            <div class="text-[11px] font-mono text-slate-400">Ø ${avg} ${isTakenByOther ? '• Gegner' : ''}</div>
-          </div>
-        `;
-
-        btn.addEventListener('click', () => {
-          SoundFX.tap();
-          const currentIds = [...DataStore.state.selectedPlayerIds];
-          const otherSlot = slotIndex === 0 ? 1 : 0;
-
-          // Falls das Profil bereits beim anderen Spieler gewählt ist, tauschen wir sauber
-          if (currentIds[otherSlot] === player.id) {
-            currentIds[otherSlot] = currentIds[slotIndex];
-          }
-          currentIds[slotIndex] = player.id;
-          DataStore.state.selectedPlayerIds = currentIds;
-          DataStore.save();
-          this.renderSetupScreen();
-        });
-
-        return btn;
+        row.appendChild(selectBtn);
+        row.appendChild(deleteBtn);
+        return row;
       },
 
       /**
@@ -1545,15 +1363,11 @@
         const profiles = [DataStore.getPlayerById(p0Id), DataStore.getPlayerById(p1Id)];
         const activeIdx = MatchEngine.currentTurnIndex;
 
-        // Kopfzeile: Leg & Leg-Spielstand
         document.getElementById('game-leg-label').textContent = `Leg ${MatchEngine.legNumber}`;
         document.getElementById('leg-score-p1').textContent = MatchEngine.legWins[0];
         document.getElementById('leg-score-p2').textContent = MatchEngine.legWins[1];
-
-        // Undo-Button Status
         document.getElementById('btn-undo').disabled = MatchEngine.history.length === 0;
 
-        // Beide Spieler-Karten aktualisieren
         [0, 1].forEach(idx => {
           const profile = profiles[idx];
           const legState = MatchEngine.legPlayers[idx];
@@ -1566,18 +1380,15 @@
           const checkoutBox = document.getElementById(`game-p${idx}-checkout-box`);
           const checkoutEl = document.getElementById(`game-p${idx}-checkout`);
 
-          // Profil-Infos
           document.getElementById(`game-p${idx}-avatar`).innerHTML = this.renderAvatarHTML(profile, 'text-lg');
           document.getElementById(`game-p${idx}-name`).textContent = profile.name;
 
-          // Anwurf-Indikator
           if (MatchEngine.starterIndex === idx) {
             starterEl.classList.remove('hidden');
           } else {
             starterEl.classList.add('hidden');
           }
 
-          // Aktiver Spieler Styling
           if (isTurn) {
             card.className = 'relative flex flex-col justify-between bg-arena-900 border-2 border-emerald-400 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden active-player-card';
             badge.className = 'text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1';
@@ -1592,10 +1403,8 @@
             remainingEl.classList.add('text-slate-300');
           }
 
-          // Restpunkte
           remainingEl.textContent = legState.remaining;
 
-          // Checkout-Vorschlag berechnen
           const rem = legState.remaining;
           if (rem <= 170 && rem >= 2) {
             if (CHECKOUT_TABLE[rem]) {
@@ -1603,7 +1412,6 @@
               checkoutEl.className = 'font-mono font-extrabold text-sm md:text-base text-emerald-400';
               checkoutBox.className = 'mt-3 w-full max-w-xs bg-emerald-950/40 border border-emerald-500/40 rounded-2xl px-3.5 py-2 text-center';
             } else {
-              // Bogey-Zahl (169, 168, 166, 165, 163, 162, 159)
               checkoutEl.textContent = 'Kein Finish (Bogey)';
               checkoutEl.className = 'font-mono font-bold text-xs md:text-sm text-amber-400';
               checkoutBox.className = 'mt-3 w-full max-w-xs bg-amber-950/30 border border-amber-500/35 rounded-2xl px-3.5 py-2 text-center';
@@ -1614,16 +1422,15 @@
             checkoutBox.className = 'mt-3 w-full max-w-xs bg-arena-950/80 border border-arena-800 rounded-2xl px-3.5 py-2 text-center';
           }
 
-          // Match-Statistiken im Leg
-          const matchAvg = legState.dartsThrown > 0
+          const legAvg = legState.dartsThrown > 0
             ? ((legState.pointsScored / legState.dartsThrown) * 3).toFixed(1)
             : '0.0';
-          document.getElementById(`game-p${idx}-avg`).textContent = matchAvg;
+          document.getElementById(`game-p${idx}-avg`).textContent = legAvg;
           document.getElementById(`game-p${idx}-darts`).textContent = legState.dartsThrown;
           document.getElementById(`game-p${idx}-last`).textContent = legState.lastScore !== null ? legState.lastScore : '—';
         });
 
-        // Schnellauswahl (Top-Scores) für den AKTUELL AKTIVEN Spieler rendern
+        // Persönliche Top-Scores des aktuell aktiven Spielers rendern
         const activeProfile = profiles[activeIdx];
         const activeRemaining = MatchEngine.legPlayers[activeIdx].remaining;
         document.getElementById('quick-scores-player-name').textContent = activeProfile.name;
@@ -1636,7 +1443,6 @@
           const btn = document.createElement('button');
           btn.type = 'button';
 
-          // Prüfen, ob der Schnellauswahl-Score sinnvoll spielbar ist (oder zu Bust führt)
           const wouldBust = (activeRemaining - score < 0) || (activeRemaining - score === 1) ||
                             (activeRemaining - score === 0 && BOGEY_FINISHES.has(activeRemaining));
           const isCheckout = (activeRemaining - score === 0 && !BOGEY_FINISHES.has(activeRemaining));
@@ -1661,7 +1467,6 @@
           quickGrid.appendChild(btn);
         });
 
-        // Eingabe-Display aktualisieren
         this.updateInputDisplay();
       },
 
@@ -1672,10 +1477,10 @@
 
         if (!MatchEngine.inputBuffer) {
           displayEl.textContent = '0';
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-slate-500 tracking-wider min-w-[80px] text-right';
-          hintEl.textContent = 'Wert eintippen oder Top-Score wählen';
-          hintEl.className = 'text-xs font-semibold text-slate-500';
-          boxEl.className = 'bg-arena-950 border-2 border-arena-700 rounded-xl px-4 py-2 mb-2.5 flex items-center justify-between shrink-0';
+          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-slate-500 tracking-wider text-right shrink-0';
+          hintEl.textContent = 'Wert eingeben oder Top-Score wählen';
+          hintEl.className = 'text-xs font-semibold text-slate-500 truncate';
+          boxEl.className = 'flex-1 bg-arena-950 border-2 border-arena-700 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
           return;
         }
 
@@ -1683,33 +1488,30 @@
         displayEl.textContent = MatchEngine.inputBuffer;
 
         if (!MatchEngine.isValid3DartScore(val)) {
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-rose-400 tracking-wider min-w-[80px] text-right';
-          hintEl.textContent = val > 180 ? 'Maximal 180 Punkte möglich!' : `${val} ist mit 3 Darts unmöglich`;
-          hintEl.className = 'text-xs font-bold text-rose-400';
-          boxEl.className = 'bg-rose-950/30 border-2 border-rose-500/70 rounded-xl px-4 py-2 mb-2.5 flex items-center justify-between shrink-0';
+          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-rose-400 tracking-wider text-right shrink-0';
+          hintEl.textContent = val > 180 ? 'Maximal 180 Punkte!' : `${val} ist unmöglich`;
+          hintEl.className = 'text-xs font-bold text-rose-400 truncate';
+          boxEl.className = 'flex-1 bg-rose-950/30 border-2 border-rose-500/70 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
         } else {
           const activeRem = MatchEngine.legPlayers[MatchEngine.currentTurnIndex].remaining;
           const after = activeRem - val;
 
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-white tracking-wider min-w-[80px] text-right';
-          boxEl.className = 'bg-arena-950 border-2 border-emerald-500/60 rounded-xl px-4 py-2 mb-2.5 flex items-center justify-between shrink-0';
+          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-white tracking-wider text-right shrink-0';
+          boxEl.className = 'flex-1 bg-arena-950 border-2 border-emerald-500/60 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
 
           if (after === 0 && !BOGEY_FINISHES.has(activeRem)) {
             hintEl.textContent = '🎯 CHECKOUT! Mit OK bestätigen';
-            hintEl.className = 'text-xs font-extrabold text-emerald-400';
+            hintEl.className = 'text-xs font-extrabold text-emerald-400 truncate';
           } else if (after < 0 || after === 1 || (after === 0 && BOGEY_FINISHES.has(activeRem))) {
             hintEl.textContent = '⚠️ Achtung: Führt zu BUST';
-            hintEl.className = 'text-xs font-bold text-amber-400';
+            hintEl.className = 'text-xs font-bold text-amber-400 truncate';
           } else {
-            hintEl.textContent = `Neuer Rest: ${after} Punkte`;
-            hintEl.className = 'text-xs font-semibold text-slate-300';
+            hintEl.textContent = `Neuer Rest: ${after}`;
+            hintEl.className = 'text-xs font-semibold text-slate-300 truncate';
           }
         }
       },
 
-      /**
-       * Verarbeitet die Buchung eines Scores (per Numpad OK oder Schnellauswahl)
-       */
       handleScoreSubmission(score) {
         const result = MatchEngine.submitScore(score);
 
@@ -1717,7 +1519,7 @@
           SoundFX.bust();
           const boxEl = document.getElementById('input-display-box');
           boxEl.classList.remove('animate-shake');
-          void boxEl.offsetWidth; // Reflow erzwingen
+          void boxEl.offsetWidth;
           boxEl.classList.add('animate-shake');
           return;
         }
@@ -1778,7 +1580,7 @@
 
       /**
        * -----------------------------------------------------------------------
-       * NEUER SPIELER MODAL & BILD-VERKLEINERUNG (Canvas)
+       * NEUER SPIELER MODAL & 160x160px CANVAS KOMPRIMIERUNG
        * -----------------------------------------------------------------------
        */
       openNewPlayerModal() {
@@ -1826,10 +1628,6 @@
         preview.innerHTML = this.renderAvatarHTML(mockPlayer, 'text-lg');
       },
 
-      /**
-       * Skaliert hochgeladene Profilbilder im Browser auf 160x160px herunter,
-       * damit der lokale Speicher schlank bleibt.
-       */
       handlePhotoUpload(file) {
         if (!file) return;
         const reader = new FileReader();
@@ -1842,13 +1640,12 @@
             canvas.height = size;
             const ctx = canvas.getContext('2d');
 
-            // Quadratisch zentriert zuschneiden
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-            this.uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            this.uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
             document.getElementById('btn-clear-photo').classList.remove('hidden');
             this.updateNewPlayerPreview();
           };
@@ -1857,9 +1654,12 @@
         reader.readAsDataURL(file);
       },
 
-      openConfirmModal(title, text, onConfirm) {
+      openConfirmModal(title, text, okLabel, okBtnClasses, onConfirm) {
         document.getElementById('confirm-modal-title').textContent = title;
         document.getElementById('confirm-modal-text').textContent = text;
+        const okBtn = document.getElementById('btn-confirm-ok');
+        okBtn.textContent = okLabel || 'Bestätigen';
+        okBtn.className = `flex-1 py-3 rounded-xl font-black transition ${okBtnClasses || 'bg-rose-600 hover:bg-rose-500 text-white'}`;
         this.confirmCallback = onConfirm;
         document.getElementById('confirm-modal').classList.remove('hidden');
       },
@@ -1881,22 +1681,23 @@
         }
       },
 
-      updateVoiceIcons() {
-        const gameOn = document.getElementById('icon-voice-on');
-        const gameOff = document.getElementById('icon-voice-off');
-        const setupOn = document.getElementById('setup-icon-voice-on');
-        const setupOff = document.getElementById('setup-icon-voice-off');
+      updateVoiceButtons() {
+        const isOn = VoiceCaller.enabled;
+        const setupDot = document.getElementById('setup-voice-dot');
+        const setupLabel = document.getElementById('setup-voice-label');
+        const gameDot = document.getElementById('game-voice-dot');
+        const gameLabel = document.getElementById('game-voice-label');
 
-        if (VoiceCaller.enabled) {
-          gameOn.classList.remove('hidden');
-          gameOff.classList.add('hidden');
-          setupOn.classList.remove('hidden');
-          setupOff.classList.add('hidden');
+        if (isOn) {
+          setupDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          setupLabel.textContent = 'Caller: AN';
+          gameDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          gameLabel.textContent = 'Caller: AN';
         } else {
-          gameOn.classList.add('hidden');
-          gameOff.classList.remove('hidden');
-          setupOn.classList.add('hidden');
-          setupOff.classList.remove('hidden');
+          setupDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+          setupLabel.textContent = 'Caller: AUS';
+          gameDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+          gameLabel.textContent = 'Caller: AUS';
         }
       },
 
@@ -1904,9 +1705,9 @@
         VoiceCaller.enabled = !VoiceCaller.enabled;
         DataStore.state.voiceEnabled = VoiceCaller.enabled;
         DataStore.save();
-        this.updateVoiceIcons();
+        this.updateVoiceButtons();
         if (VoiceCaller.enabled) {
-          VoiceCaller.speak('Sprachausgabe aktiviert');
+          VoiceCaller.speak('Caller aktiviert');
         } else if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
@@ -1918,7 +1719,6 @@
        * -----------------------------------------------------------------------
        */
       bindEvents() {
-        // Setup: Anwurf wechseln
         document.getElementById('btn-swap-starter').addEventListener('click', () => {
           SoundFX.tap();
           DataStore.state.starterIndex = DataStore.state.starterIndex === 0 ? 1 : 0;
@@ -1926,7 +1726,6 @@
           this.renderSetupScreen();
         });
 
-        // Setup: Match starten
         document.getElementById('btn-start-match').addEventListener('click', () => {
           if (DataStore.getPlayers().length < 2) return;
           SoundFX.confirm();
@@ -1939,15 +1738,9 @@
           }
         });
 
-        // Setup & Game Header: Deutsche Sprachausgabe (Caller) umschalten
-        document.getElementById('btn-setup-toggle-voice').addEventListener('click', () => {
-          this.toggleVoiceCaller();
-        });
-        document.getElementById('btn-toggle-voice').addEventListener('click', () => {
-          this.toggleVoiceCaller();
-        });
+        document.getElementById('btn-setup-toggle-voice').addEventListener('click', () => this.toggleVoiceCaller());
+        document.getElementById('btn-toggle-voice').addEventListener('click', () => this.toggleVoiceCaller());
 
-        // Setup: Neuer Spieler Modal öffnen/schließen
         document.getElementById('btn-open-new-player').addEventListener('click', () => {
           SoundFX.tap();
           this.openNewPlayerModal();
@@ -1955,9 +1748,7 @@
         document.getElementById('btn-close-new-player').addEventListener('click', () => this.closeNewPlayerModal());
         document.getElementById('btn-cancel-new-player').addEventListener('click', () => this.closeNewPlayerModal());
 
-        document.getElementById('input-player-name').addEventListener('input', () => {
-          this.updateNewPlayerPreview();
-        });
+        document.getElementById('input-player-name').addEventListener('input', () => this.updateNewPlayerPreview());
 
         document.getElementById('input-player-photo').addEventListener('change', (e) => {
           if (e.target.files && e.target.files[0]) {
@@ -1983,7 +1774,6 @@
             avatarImage: this.uploadedPhotoDataUrl
           });
 
-          // Neuen Spieler sinnvoll auf einen freien Slot oder Slot 2 setzen
           const [slot0, slot1] = DataStore.state.selectedPlayerIds;
           if (!slot0) {
             DataStore.state.selectedPlayerIds[0] = created.id;
@@ -2000,7 +1790,6 @@
           this.renderSetupScreen();
         });
 
-        // Game Header: Audio umschalten
         document.getElementById('btn-toggle-audio').addEventListener('click', () => {
           SoundFX.enabled = !SoundFX.enabled;
           DataStore.state.audioEnabled = SoundFX.enabled;
@@ -2009,7 +1798,6 @@
           if (SoundFX.enabled) SoundFX.tap();
         });
 
-        // Game Header: Undo
         document.getElementById('btn-undo').addEventListener('click', () => {
           if (MatchEngine.undo()) {
             SoundFX.tap();
@@ -2017,12 +1805,13 @@
           }
         });
 
-        // Game Header: Neues Leg
         document.getElementById('btn-reset-leg').addEventListener('click', () => {
           SoundFX.tap();
           this.openConfirmModal(
             'Aktuelles Leg neu starten?',
             'Alle Punkte in diesem Leg werden auf 501 zurückgesetzt.',
+            'Neu starten',
+            'bg-amber-500 hover:bg-amber-400 text-slate-950',
             () => {
               MatchEngine.resetCurrentLeg(true);
               this.renderGameScreen();
@@ -2030,13 +1819,14 @@
           );
         });
 
-        // Game Header: Zurück zu Spieler / Setup
         document.getElementById('btn-back-setup').addEventListener('click', () => {
           SoundFX.tap();
           if (MatchEngine.history.length > 0) {
             this.openConfirmModal(
-              'Zurück zur Spielerauswahl?',
+              'Zurück zum Setup?',
               'Das laufende Leg wird beendet. Gespeicherte Top-Scores bleiben erhalten.',
+              'Zum Setup',
+              'bg-sky-500 hover:bg-sky-400 text-slate-950',
               () => {
                 MatchEngine.active = false;
                 this.showSetupScreen();
@@ -2048,7 +1838,6 @@
           }
         });
 
-        // Numpad Ziffern 0-9
         document.querySelectorAll('.numpad-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const digit = btn.getAttribute('data-num');
@@ -2063,20 +1852,17 @@
           });
         });
 
-        // Numpad Clear (C)
         document.getElementById('btn-num-clear').addEventListener('click', () => {
           SoundFX.tap();
           MatchEngine.inputBuffer = '';
           this.updateInputDisplay();
         });
 
-        // Numpad OK
         document.getElementById('btn-num-ok').addEventListener('click', () => {
           const val = MatchEngine.inputBuffer === '' ? 0 : Number(MatchEngine.inputBuffer);
           this.handleScoreSubmission(val);
         });
 
-        // Tastatur-Support für Desktop/Bluetooth-Tastatur am Tablet
         window.addEventListener('keydown', (e) => {
           if (!MatchEngine.active) return;
           if (!document.getElementById('leg-win-modal').classList.contains('hidden')) return;
@@ -2099,7 +1885,6 @@
           }
         });
 
-        // Leg-Win Modal Buttons
         document.getElementById('btn-next-leg').addEventListener('click', () => {
           SoundFX.confirm();
           document.getElementById('leg-win-modal').classList.add('hidden');
@@ -2114,7 +1899,6 @@
           this.showSetupScreen();
         });
 
-        // Confirm Modal Buttons
         document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
           SoundFX.tap();
           this.closeConfirmModal();
@@ -2128,7 +1912,6 @@
       }
     };
 
-    // App nach Laden starten
     window.addEventListener('DOMContentLoaded', () => {
       UI.init();
     });
