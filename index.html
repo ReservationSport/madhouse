@@ -1817,6 +1817,7 @@ if (isBust && current.score <= 50) {
 
 // 3. Normaler Wurf ohne Doppel-Versuch
 commitRegularOrBustTurn(idx, score, isBust, 0);
+    }  
 
     function commitRegularOrBustTurn(idx, score, isBust, doubleAttemptsAdded = 0) {
       const current = state.match.players[idx];
