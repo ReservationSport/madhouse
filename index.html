@@ -443,8 +443,8 @@
         <!-- Score Input Display + CHECK Button -->
         <div class="shrink-0 bg-[#090b10] border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <span class="text-[11px] uppercase tracking-wider text-slate-500 font-bold block">Aufnahme</span>
-            <span id="input-preview-hint" class="text-xs text-slate-400 truncate block">Tippe Punkte (0–180)</span>
+            <span class="text-[11px] uppercase tracking-wider text-slate-500 font-bold block">Eingabe</span>
+            <span id="input-preview-hint" class="text-xs text-slate-400 truncate block">Score oder Rest tippen</span>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="btn-quick-check" type="button" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800/80 disabled:text-slate-600 disabled:border-slate-800 disabled:pointer-events-none border border-emerald-400/50 text-slate-950 font-black text-xs md:text-sm uppercase tracking-wider shadow-md shadow-emerald-500/20 transition key-press">
@@ -463,7 +463,7 @@
           </div>
         </div>
 
-        <!-- Numeric Keypad -->
+        <!-- Numeric Keypad + Restscore + OK -->
         <div class="grid grid-cols-3 gap-2 flex-1 min-h-0">
           <button type="button" data-num="1" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">1</button>
           <button type="button" data-num="2" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">2</button>
@@ -475,8 +475,8 @@
           <button type="button" data-num="8" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">8</button>
           <button type="button" data-num="9" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">9</button>
 
-          <button id="btn-submit-zero" type="button" class="rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-sm md:text-base transition key-press">
-            0 / Kein Score
+          <button id="btn-submit-rest" type="button" class="rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 font-extrabold text-sm md:text-base transition key-press" title="Eingegebene Zahl als neuen Restscore setzen">
+            Restscore
           </button>
           <button type="button" data-num="0" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">0</button>
           <button id="btn-submit-score" type="button" class="rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xl tracking-wide shadow-lg shadow-orange-500/25 transition key-press">
@@ -565,7 +565,41 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CHECKOUT DETAILS (DARTS & VERSUCHE) ==================== -->
+  <!-- ==================== MODAL: DOPPEL-VERSUCHE (BEI REST <= 50) ==================== -->
+  <div id="modal-double-attempts" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-orange-500 rounded-3xl w-full max-w-md p-6 shadow-2xl pop-in text-center">
+      <span class="inline-block px-3.5 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-2">
+        Finish-Bereich (≤ 50)
+      </span>
+      <h3 id="double-attempts-title" class="text-2xl font-black text-white">
+        Darts auf Doppel?
+      </h3>
+      <p id="double-attempts-subtitle" class="text-xs md:text-sm text-slate-400 mt-1 mb-5">
+        Wie viele Darts dieser Aufnahme gingen direkt aufs Doppel?
+      </p>
+
+      <div class="grid grid-cols-4 gap-2.5 mb-5">
+        <button type="button" data-attempts="0" class="dbl-att-btn py-4 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-orange-500 text-white font-mono text-2xl font-black transition key-press">
+          0
+        </button>
+        <button type="button" data-attempts="1" class="dbl-att-btn py-4 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-orange-500 text-white font-mono text-2xl font-black transition key-press">
+          1
+        </button>
+        <button type="button" data-attempts="2" class="dbl-att-btn py-4 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-orange-500 text-white font-mono text-2xl font-black transition key-press">
+          2
+        </button>
+        <button type="button" data-attempts="3" class="dbl-att-btn py-4 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-orange-500 text-white font-mono text-2xl font-black transition key-press">
+          3
+        </button>
+      </div>
+
+      <button id="btn-cancel-double-attempts" type="button" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition key-press">
+        Eingabe abbrechen
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHECKOUT DETAILS (BEI LEG-GEWINN) ==================== -->
   <div id="modal-checkout-details" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-emerald-500 rounded-3xl w-full max-w-lg p-6 md:p-7 shadow-2xl pop-in">
       <div class="text-center mb-5">
@@ -583,7 +617,7 @@
       <!-- Frage 1: Darts in der letzten Aufnahme -->
       <div class="mb-5">
         <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
-          1. Mit welchem Dart gecheckt? (Anzahl Würfe in dieser Aufnahme)
+          1. Mit welchem Dart gecheckt? (Würfe in dieser Aufnahme)
         </label>
         <div id="checkout-darts-used-grid" class="grid grid-cols-3 gap-2.5">
           <button type="button" data-darts="1" class="chk-dart-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] text-white font-mono text-xl font-black transition key-press">
@@ -598,25 +632,27 @@
         </div>
       </div>
 
-      <!-- Frage 2: Anzahl Checkout-Versuche (Doppel-Darts im Leg) -->
+      <!-- Frage 2: Anzahl Doppel-Versuche in DIESER letzten Aufnahme -->
       <div class="mb-6">
         <div class="flex items-center justify-between mb-2">
           <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
-            2. Checkout-Versuche auf Doppel (inkl. Treffer)
+            2. Doppel-Versuche in dieser Aufnahme (inkl. Check-Dart)
           </label>
-          <span class="text-[11px] text-slate-500">Für Checkout-Quote</span>
         </div>
-        <div id="checkout-attempts-grid" class="grid grid-cols-5 gap-2">
-          <!-- Buttons 1..10 per JS -->
+        <div id="checkout-turn-attempts-grid" class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-turn-attempts="1" class="chk-att-btn py-3.5 rounded-2xl border-2 border-orange-500 bg-orange-500/20 text-orange-300 font-mono text-xl font-black transition key-press">
+            1 Versuch
+          </button>
+          <button type="button" data-turn-attempts="2" class="chk-att-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] text-white font-mono text-xl font-black transition key-press">
+            2 Versuche
+          </button>
+          <button type="button" data-turn-attempts="3" class="chk-att-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] text-white font-mono text-xl font-black transition key-press">
+            3 Versuche
+          </button>
         </div>
-        <div class="mt-2.5 flex items-center justify-between bg-[#090b10] border border-slate-800 rounded-xl px-3.5 py-2">
-          <span class="text-xs text-slate-400 font-semibold">Mehr als 10 Versuche:</span>
-          <div class="flex items-center gap-2">
-            <button id="btn-attempts-minus" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black transition key-press">-</button>
-            <span id="checkout-attempts-display" class="font-mono text-lg font-black text-orange-400 min-w-[32px] text-center">1</span>
-            <button id="btn-attempts-plus" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black transition key-press">+</button>
-          </div>
-        </div>
+        <p id="checkout-accumulated-hint" class="text-xs text-slate-400 mt-2.5 text-center">
+          Bisherige Doppel-Versuche im Leg: 0 → Gesamt: 1
+        </p>
       </div>
 
       <div class="flex gap-3">
@@ -648,9 +684,7 @@
           <div class="col-span-4 text-center text-slate-500">Leg-Statistik</div>
           <div id="stat-header-p2" class="col-span-4 text-right text-amber-400 truncate">Spieler 2</div>
         </div>
-        <div id="overlay-stats-rows" class="divide-y divide-slate-800/70 text-xs md:text-sm">
-          <!-- Wird dynamisch befüllt -->
-        </div>
+        <div id="overlay-stats-rows" class="divide-y divide-slate-800/70 text-xs md:text-sm"></div>
       </div>
 
       <div id="overlay-actions" class="flex flex-col sm:flex-row gap-3">
@@ -1033,11 +1067,17 @@
       inputBuffer: '',
       newPlayerColor: '#f97316',
       newPlayerAvatarDataUrl: null,
+      pendingNonFinishTurn: {
+        playerIndex: 0,
+        score: 0,
+        isBust: false,
+      },
       pendingCheckout: {
         playerIndex: 0,
         checkoutScore: 0,
         dartsUsed: 3,
-        checkoutAttempts: 1,
+        turnAttempts: 1,
+        minDarts: 1,
       },
     };
 
@@ -1374,7 +1414,7 @@
 
     /**
      * ============================================================================
-     * 9. SCREEN 4: 501 MULTI-LEG GAME ENGINE + CHECKOUT DIALOG & LEG STATS
+     * 9. SCREEN 4: 501 MULTI-LEG GAME ENGINE + DOUBLE ATTEMPTS + LEG STATS
      * ============================================================================
      */
     function createEmptyLegPlayerState(profile) {
@@ -1385,7 +1425,8 @@
         legPoints: 0,
         legDarts: 0,
         lastScore: null,
-        legScores: [], // Liste aller geworfenen Aufnahme-Werte im aktuellen Leg
+        legScores: [],
+        doubleAttempts: 0, // Akkumulierte Doppel-Versuche im aktuellen Leg
       };
     }
 
@@ -1395,6 +1436,7 @@
       p.legDarts = 0;
       p.lastScore = null;
       p.legScores = [];
+      p.doubleAttempts = 0;
     }
 
     function startMatch() {
@@ -1458,6 +1500,35 @@
       openCheckoutDetailsModal(idx, current.score);
     }
 
+    /**
+     * Abfrage der Doppel-Versuche bei Rest <= 50 (Nicht-Finish oder Bust)
+     */
+    function openDoubleAttemptsModal(playerIndex, score, isBust) {
+      const player = state.match.players[playerIndex];
+      state.pendingNonFinishTurn = { playerIndex, score, isBust };
+
+      document.getElementById('double-attempts-title').textContent =
+        `${player.profile.name} (Rest ${player.score})`;
+      document.getElementById('double-attempts-subtitle').textContent = isBust
+        ? 'Überworfen – wie viele Darts gingen davor aufs Doppel?'
+        : `Neuer Rest: ${player.score - score} • Wie viele Darts gingen aufs Doppel?`;
+
+      document.getElementById('modal-double-attempts').classList.remove('hidden');
+    }
+
+    function closeDoubleAttemptsModal() {
+      document.getElementById('modal-double-attempts').classList.add('hidden');
+    }
+
+    function confirmDoubleAttemptsAndCommitTurn(attemptsInThisTurn) {
+      closeDoubleAttemptsModal();
+      const { playerIndex, score, isBust } = state.pendingNonFinishTurn;
+      commitRegularOrBustTurn(playerIndex, score, isBust, attemptsInThisTurn);
+    }
+
+    /**
+     * Abfrage bei direktem Leg-Gewinn (Checkout)
+     */
     function openCheckoutDetailsModal(playerIndex, checkoutScore) {
       const player = state.match.players[playerIndex];
       const minDarts = getMinDartsRequiredForCheckout(checkoutScore);
@@ -1466,7 +1537,7 @@
         playerIndex,
         checkoutScore,
         dartsUsed: 3,
-        checkoutAttempts: 1,
+        turnAttempts: 1,
         minDarts,
       };
 
@@ -1486,7 +1557,8 @@
     }
 
     function renderCheckoutDetailsModal() {
-      const { dartsUsed, checkoutAttempts, minDarts } = state.pendingCheckout;
+      const { playerIndex, dartsUsed, turnAttempts, minDarts } = state.pendingCheckout;
+      const player = state.match.players[playerIndex];
 
       // Darts-Buttons (1, 2, 3)
       document.querySelectorAll('.chk-dart-btn').forEach((btn) => {
@@ -1506,30 +1578,33 @@
         }
       });
 
-      // Checkout-Versuche (1..10 Grid)
-      const attemptsGrid = document.getElementById('checkout-attempts-grid');
-      attemptsGrid.innerHTML = '';
-      for (let i = 1; i <= 10; i++) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isSelected = checkoutAttempts === i;
-        btn.className = isSelected
-          ? 'py-2.5 rounded-xl border-2 border-orange-500 bg-orange-500/20 text-orange-300 font-mono text-base font-black transition key-press'
-          : 'py-2.5 rounded-xl border border-slate-800 bg-[#090b10] hover:border-slate-700 text-slate-300 font-mono text-base font-bold transition key-press';
-        btn.textContent = i;
-        btn.addEventListener('click', () => {
-          state.pendingCheckout.checkoutAttempts = i;
-          renderCheckoutDetailsModal();
-        });
-        attemptsGrid.appendChild(btn);
-      }
+      // Doppel-Versuche in dieser letzten Aufnahme (1..3, begrenzt durch dartsUsed)
+      document.querySelectorAll('.chk-att-btn').forEach((btn) => {
+        const att = Number(btn.getAttribute('data-turn-attempts'));
+        const impossible = att > dartsUsed;
+        btn.disabled = impossible;
 
-      document.getElementById('checkout-attempts-display').textContent = checkoutAttempts;
+        if (impossible) {
+          btn.className =
+            'chk-att-btn py-3.5 rounded-2xl border-2 border-slate-900 bg-slate-950/50 text-slate-700 font-mono text-xl font-black cursor-not-allowed';
+        } else if (att === turnAttempts) {
+          btn.className =
+            'chk-att-btn py-3.5 rounded-2xl border-2 border-orange-500 bg-orange-500/20 text-orange-300 font-mono text-xl font-black transition key-press';
+        } else {
+          btn.className =
+            'chk-att-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-slate-700 text-white font-mono text-xl font-black transition key-press';
+        }
+      });
+
+      const prevAttempts = player.doubleAttempts;
+      const totalAttempts = prevAttempts + turnAttempts;
+      document.getElementById('checkout-accumulated-hint').textContent =
+        `Bisherige Doppel-Versuche im Leg: ${prevAttempts} + ${turnAttempts} = ${totalAttempts} Gesamt`;
     }
 
     function confirmCheckoutAndFinishLeg() {
       if (!state.match) return;
-      const { playerIndex, checkoutScore, dartsUsed, checkoutAttempts } = state.pendingCheckout;
+      const { playerIndex, checkoutScore, dartsUsed, turnAttempts } = state.pendingCheckout;
       const current = state.match.players[playerIndex];
 
       closeCheckoutDetailsModal();
@@ -1541,6 +1616,7 @@
         prevLegDarts: current.legDarts,
         prevLastScore: current.lastScore,
         prevLegScoresLength: current.legScores.length,
+        prevDoubleAttempts: current.doubleAttempts,
         enteredScore: checkoutScore,
         dartsUsed,
         wasBust: false,
@@ -1552,6 +1628,7 @@
       current.legDarts += dartsUsed;
       current.lastScore = checkoutScore;
       current.legScores.push(checkoutScore);
+      current.doubleAttempts += turnAttempts;
       current.legs += 1;
 
       DataStore.recordScore(current.profile.id, checkoutScore, dartsUsed);
@@ -1562,7 +1639,7 @@
       renderGame();
 
       const legScoreStand = `${state.match.players[0].legs} : ${state.match.players[1].legs} Legs`;
-      const statsData = buildLegSummaryStats(playerIndex, checkoutScore, dartsUsed, checkoutAttempts);
+      const statsData = buildLegSummaryStats(playerIndex, checkoutScore, dartsUsed);
 
       if (isMatchWon) {
         showMatchOverlay({
@@ -1601,7 +1678,7 @@
       }
     }
 
-    function buildLegSummaryStats(winnerIndex, checkoutScore, finishDarts, checkoutAttempts) {
+    function buildLegSummaryStats(winnerIndex, checkoutScore, finishDarts) {
       const p1 = state.match.players[0];
       const p2 = state.match.players[1];
 
@@ -1620,9 +1697,19 @@
         const ton40Plus = p.legScores.filter((s) => s >= 140 && s < 180).length;
         const max180 = p.legScores.filter((s) => s === 180).length;
 
-        const checkoutQuote = isWinner
-          ? `${Math.round((1 / Math.max(1, checkoutAttempts)) * 100)}% (1/${checkoutAttempts})`
-          : '0% (0)';
+        const attempts = p.doubleAttempts;
+        let checkoutQuote = '0% (0)';
+        if (isWinner) {
+          const totalAtt = Math.max(1, attempts);
+          checkoutQuote = `${Math.round((1 / totalAtt) * 100)}% (1/${totalAtt})`;
+        } else if (attempts > 0) {
+          checkoutQuote = `0% (0/${attempts})`;
+        }
+
+        // Geworfene Darts + Hinweis auf reine Check-Darts beim Gewinner
+        const dartsDisplay = isWinner
+          ? `${p.legDarts} (Check: ${finishDarts}. Dart)`
+          : `${p.legDarts}`;
 
         const checkoutText = isWinner
           ? `${checkoutScore} (${finishDarts} ${finishDarts === 1 ? 'Dart' : 'Darts'})`
@@ -1631,7 +1718,7 @@
         return {
           avg,
           first9Avg,
-          darts: String(p.legDarts),
+          darts: dartsDisplay,
           checkoutQuote,
           checkoutText,
           highest: String(highest),
@@ -1659,6 +1746,37 @@
       };
     }
 
+    /**
+     * Eingegebene Zahl als neuen Restscore verarbeiten
+     */
+    function submitRestscore() {
+      if (!state.match) return;
+      if (state.inputBuffer === '') {
+        flashInputHint('Zuerst neuen Restscore eintippen!', true);
+        CallerFX.playTone(160, 0.2, 'sawtooth', 0.08);
+        return;
+      }
+
+      const targetRest = Number(state.inputBuffer);
+      const idx = state.match.activeIndex;
+      const current = state.match.players[idx];
+
+      if (isNaN(targetRest) || targetRest < 0 || targetRest === 1 || targetRest > current.score) {
+        flashInputHint(`Ungültiger Restscore (0 oder 2–${current.score})`, true);
+        CallerFX.playTone(160, 0.2, 'sawtooth', 0.08);
+        return;
+      }
+
+      const scoredPoints = current.score - targetRest;
+      if (scoredPoints > 180 || IMPOSSIBLE_3DART_SCORES.has(scoredPoints)) {
+        flashInputHint(`Differenz (${scoredPoints}) mit 3 Darts unmöglich!`, true);
+        CallerFX.playTone(160, 0.2, 'sawtooth', 0.08);
+        return;
+      }
+
+      submitTurn(scoredPoints);
+    }
+
     function submitTurn(rawScore) {
       if (!state.match) return;
       const score = Number(rawScore);
@@ -1673,7 +1791,7 @@
       const current = state.match.players[idx];
       const newRemaining = current.score - score;
 
-      // Check Finish (0 Punkte) -> Checkout-Abfrage öffnen!
+      // 1. Check Finish (0 Punkte) -> Checkout-Dialog öffnen
       if (newRemaining === 0) {
         if (!isValidCheckoutScore(current.score)) {
           flashInputHint('Kein gültiges Double-Out Finish!', true);
@@ -1683,6 +1801,22 @@
         return;
       }
 
+      const isBust = newRemaining < 0 || newRemaining === 1;
+
+      // 2. Wenn Spieler zu Beginn der Aufnahme <= 50 Punkte hatte -> Doppel-Versuche abfragen!
+      if (current.score <= 50) {
+        openDoubleAttemptsModal(idx, score, isBust);
+        return;
+      }
+
+      // 3. Normaler Wurf (> 50 Rest zu Beginn der Aufnahme)
+      commitRegularOrBustTurn(idx, score, isBust, 0);
+    }
+
+    function commitRegularOrBustTurn(idx, score, isBust, doubleAttemptsAdded = 0) {
+      const current = state.match.players[idx];
+      const newRemaining = current.score - score;
+
       state.match.history.push({
         playerIndex: idx,
         prevScore: current.score,
@@ -1690,17 +1824,16 @@
         prevLegDarts: current.legDarts,
         prevLastScore: current.lastScore,
         prevLegScoresLength: current.legScores.length,
+        prevDoubleAttempts: current.doubleAttempts,
         enteredScore: score,
         dartsUsed: 3,
-        wasBust: false,
+        wasBust: isBust,
         wasCheckout: false,
       });
 
-      const lastHistory = state.match.history[state.match.history.length - 1];
+      current.doubleAttempts += doubleAttemptsAdded;
 
-      // Check Bust (unter 0 oder genau 1 Rest)
-      if (newRemaining < 0 || newRemaining === 1) {
-        lastHistory.wasBust = true;
+      if (isBust) {
         current.legDarts += 3;
         current.lastScore = 'BUST';
         current.legScores.push(0);
@@ -1711,7 +1844,6 @@
         return;
       }
 
-      // Regulärer Wurf
       current.score = newRemaining;
       current.legPoints += score;
       current.legDarts += 3;
@@ -1743,6 +1875,7 @@
       target.legDarts = last.prevLegDarts;
       target.lastScore = last.prevLastScore;
       target.legScores = target.legScores.slice(0, last.prevLegScoresLength);
+      target.doubleAttempts = last.prevDoubleAttempts || 0;
 
       DataStore.revertScore(
         target.profile.id,
@@ -1853,7 +1986,7 @@
         score1El.classList.replace('text-white', 'text-slate-300');
       }
 
-      // CHECK Button Status (nur aktiv, wenn Rest <= 170 und gültiges Finish)
+      // CHECK Button Status
       const checkBtn = document.getElementById('btn-quick-check');
       const canCheck = isValidCheckoutScore(activePlayer.score);
       checkBtn.disabled = !canCheck;
@@ -1886,9 +2019,9 @@
       hint.textContent = msg;
       hint.className = isError ? 'text-xs font-bold text-rose-400 truncate block' : 'text-xs text-slate-400 truncate block';
       setTimeout(() => {
-        hint.textContent = 'Tippe Punkte (0–180)';
+        hint.textContent = 'Score oder Rest tippen';
         hint.className = 'text-xs text-slate-400 truncate block';
-      }, 1800);
+      }, 2000);
     }
 
     function showTransientBanner(badge, title, color = 'rose') {
@@ -2018,41 +2151,48 @@
       document.getElementById('btn-reset-leg').addEventListener('click', resetCurrentLeg);
       document.getElementById('btn-quick-check').addEventListener('click', triggerQuickCheck);
 
-      // Checkout Details Modal Events
+      // Double Attempts Modal Events (bei Rest <= 50)
+      document.querySelectorAll('.dbl-att-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const attempts = Number(btn.getAttribute('data-attempts'));
+          confirmDoubleAttemptsAndCommitTurn(attempts);
+        });
+      });
+      document.getElementById('btn-cancel-double-attempts').addEventListener('click', closeDoubleAttemptsModal);
+
+      // Checkout Details Modal Events (bei Leg-Gewinn)
       document.querySelectorAll('.chk-dart-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const d = Number(btn.getAttribute('data-darts'));
           if (d < state.pendingCheckout.minDarts) return;
           state.pendingCheckout.dartsUsed = d;
+          if (state.pendingCheckout.turnAttempts > d) {
+            state.pendingCheckout.turnAttempts = d;
+          }
           renderCheckoutDetailsModal();
         });
       });
 
-      document.getElementById('btn-attempts-minus').addEventListener('click', () => {
-        if (state.pendingCheckout.checkoutAttempts > 1) {
-          state.pendingCheckout.checkoutAttempts -= 1;
+      document.querySelectorAll('.chk-att-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const att = Number(btn.getAttribute('data-turn-attempts'));
+          if (att > state.pendingCheckout.dartsUsed) return;
+          state.pendingCheckout.turnAttempts = att;
           renderCheckoutDetailsModal();
-        }
-      });
-
-      document.getElementById('btn-attempts-plus').addEventListener('click', () => {
-        if (state.pendingCheckout.checkoutAttempts < 99) {
-          state.pendingCheckout.checkoutAttempts += 1;
-          renderCheckoutDetailsModal();
-        }
+        });
       });
 
       document.getElementById('btn-cancel-checkout-modal').addEventListener('click', closeCheckoutDetailsModal);
       document.getElementById('btn-confirm-checkout-modal').addEventListener('click', confirmCheckoutAndFinishLeg);
 
-      // Keypad Numbers
+      // Keypad Numbers (erlaubt bis 501 für Restscore-Eingabe)
       document.querySelectorAll('.num-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const digit = btn.getAttribute('data-num');
           if (state.inputBuffer.length >= 3) return;
           const next = state.inputBuffer === '0' ? digit : state.inputBuffer + digit;
-          if (Number(next) > 180) {
-            flashInputHint('Maximal 180 möglich', true);
+          if (Number(next) > 501) {
+            flashInputHint('Maximal 501 möglich', true);
             return;
           }
           state.inputBuffer = next;
@@ -2065,7 +2205,7 @@
         document.getElementById('score-input-display').textContent = '0';
       });
 
-      document.getElementById('btn-submit-zero').addEventListener('click', () => submitTurn(0));
+      document.getElementById('btn-submit-rest').addEventListener('click', submitRestscore);
       document.getElementById('btn-submit-score').addEventListener('click', () => {
         const val = state.inputBuffer === '' ? 0 : Number(state.inputBuffer);
         submitTurn(val);
