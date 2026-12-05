@@ -1579,16 +1579,21 @@
         }
       });
 
-      // Doppel-Versuche in dieser letzten Aufnahme (1..3, begrenzt durch dartsUsed)
+      // Doppel-Versuche in dieser letzten Aufnahme (inkl. Check-Dart)
+      const maxAttemptsInTurn = dartsUsed === 1 ? 1 : dartsUsed - 1;
+      if (turnAttempts > maxAttemptsInTurn) {
+        state.pendingCheckout.turnAttempts = maxAttemptsInTurn;
+      }
+
       document.querySelectorAll('.chk-att-btn').forEach((btn) => {
         const att = Number(btn.getAttribute('data-turn-attempts'));
-        const impossible = att > dartsUsed;
+        const impossible = att > maxAttemptsInTurn;
         btn.disabled = impossible;
 
         if (impossible) {
           btn.className =
             'chk-att-btn py-3.5 rounded-2xl border-2 border-slate-900 bg-slate-950/50 text-slate-700 font-mono text-xl font-black cursor-not-allowed';
-        } else if (att === turnAttempts) {
+        } else if (att === state.pendingCheckout.turnAttempts) {
           btn.className =
             'chk-att-btn py-3.5 rounded-2xl border-2 border-orange-500 bg-orange-500/20 text-orange-300 font-mono text-xl font-black transition key-press';
         } else {
@@ -1597,10 +1602,11 @@
         }
       });
 
+      const activeTurnAttempts = state.pendingCheckout.turnAttempts;
       const prevAttempts = player.doubleAttempts;
-      const totalAttempts = prevAttempts + turnAttempts;
+      const totalAttempts = prevAttempts + activeTurnAttempts;
       document.getElementById('checkout-accumulated-hint').textContent =
-        `Bisherige Doppel-Versuche im Leg: ${prevAttempts} + ${turnAttempts} = ${totalAttempts} Gesamt`;
+        `Bisherige Doppel-Versuche im Leg: ${prevAttempts} + ${activeTurnAttempts} = ${totalAttempts} Gesamt`;
     }
 
     function confirmCheckoutAndFinishLeg() {
@@ -2172,8 +2178,9 @@ commitRegularOrBustTurn(idx, score, isBust, 0);
           const d = Number(btn.getAttribute('data-darts'));
           if (d < state.pendingCheckout.minDarts) return;
           state.pendingCheckout.dartsUsed = d;
-          if (state.pendingCheckout.turnAttempts > d) {
-            state.pendingCheckout.turnAttempts = d;
+          const maxAtt = d === 1 ? 1 : d - 1;
+          if (state.pendingCheckout.turnAttempts > maxAtt) {
+            state.pendingCheckout.turnAttempts = maxAtt;
           }
           renderCheckoutDetailsModal();
         });
@@ -2182,7 +2189,8 @@ commitRegularOrBustTurn(idx, score, isBust, 0);
       document.querySelectorAll('.chk-att-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const att = Number(btn.getAttribute('data-turn-attempts'));
-          if (att > state.pendingCheckout.dartsUsed) return;
+          const maxAtt = state.pendingCheckout.dartsUsed === 1 ? 1 : state.pendingCheckout.dartsUsed - 1;
+          if (att > maxAtt) return;
           state.pendingCheckout.turnAttempts = att;
           renderCheckoutDetailsModal();
         });
@@ -2288,6 +2296,8 @@ commitRegularOrBustTurn(idx, score, isBust, 0);
         initSetupSelection();
       });
     });
+
+    
   </script>
 </body>
 </html>
