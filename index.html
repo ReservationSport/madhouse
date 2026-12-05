@@ -1500,21 +1500,74 @@
       openCheckoutDetailsModal(idx, current.score);
     }
 
+
+function getMaxDoubleAttemptsForCheckout(dartsUsed) {
+      if (dartsUsed <= 1) return 1;
+      if (dartsUsed === 2) return 1;
+      return 2; // bei 3 Darts max. 2 Doppel-Versuche (Dart 1 stellt)
+    }
+
+    function getMaxDoubleAttemptsForNonFinish(prevScore, newRemaining, isBust) {
+      // Beim Bust auf Rest 1 oder < 0: wenn vorher <= 50, max 3 Darts aufs Doppel
+      if (isBust) {
+        return prevScore <= 50 ? 3 : 0;
+      }
+      // Wenn vorher <= 50: alle 3 Darts können aufs Doppel gegangen sein
+      if (prevScore <= 50) {
+        return 3;
+      }
+      // Wenn vorher > 50, aber jetzt <= 50 (z.B. 100 -> 49 über Bull): max 2 Versuche
+      if (newRemaining <= 50) {
+        return 2;
+      }
+      return 0;
+    }
+
+    function hasPossibleDoubleAttempt(prevScore, score, newRemaining, isBust) {
+      const NO_DOUBLE_SCORES = new Set([180, 177, 174, 171]);
+      if (NO_DOUBLE_SCORES.has(score)) return false;
+
+      if (isBust) {
+        return prevScore <= 50;
+      }
+      if (prevScore <= 50 || newRemaining <= 50) {
+        return true;
+      }
+      return false;
+    }
+
+    
     /**
      * Abfrage der Doppel-Versuche bei Rest <= 50 (Nicht-Finish oder Bust)
      */
-    function openDoubleAttemptsModal(playerIndex, score, isBust, newRemaining) {
-  const player = state.match.players[playerIndex];
-  state.pendingNonFinishTurn = { playerIndex, score, isBust };
+function openDoubleAttemptsModal(playerIndex, score, isBust, displayRest) {
+      const player = state.match.players[playerIndex];
+      const maxAtt = getMaxDoubleAttemptsForNonFinish(player.score, player.score - score, isBust);
 
-  document.getElementById('double-attempts-title').textContent =
-    `${player.profile.name} (Rest ${newRemaining})`;
-  document.getElementById('double-attempts-subtitle').textContent = isBust
-    ? 'Überworfen – wie viele Darts gingen davor aufs Doppel / Bull?'
-    : `Von ${player.score} auf ${newRemaining} – wie viele Darts gingen aufs Doppel / Bull?`;
+      state.pendingNonFinishTurn = { playerIndex, score, isBust, maxAtt };
 
-  document.getElementById('modal-double-attempts').classList.remove('hidden');
-}
+      document.getElementById('double-attempts-title').textContent =
+        `${player.profile.name} (Rest ${displayRest})`;
+      document.getElementById('double-attempts-subtitle').textContent = isBust
+        ? `Überworfen – wie viele Darts gingen aufs Doppel / Bull? (max. ${maxAtt})`
+        : `Von ${player.score} auf ${displayRest} – wie viele Darts gingen aufs Doppel / Bull? (max. ${maxAtt})`;
+
+      document.querySelectorAll('.dbl-att-btn').forEach((btn) => {
+        const att = Number(btn.getAttribute('data-attempts'));
+        const impossible = att > maxAtt;
+        btn.disabled = impossible;
+
+        if (impossible) {
+          btn.className =
+            'dbl-att-btn py-3.5 rounded-2xl border-2 border-slate-900 bg-slate-950/50 text-slate-700 font-mono text-xl font-black cursor-not-allowed';
+        } else {
+          btn.className =
+            'dbl-att-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-orange-500 text-white font-mono text-xl font-black transition key-press';
+        }
+      });
+
+      document.getElementById('modal-double-attempts').classList.remove('hidden');
+    }
 
     
     function closeDoubleAttemptsModal() {
@@ -1557,6 +1610,7 @@
       document.getElementById('modal-checkout-details').classList.add('hidden');
     }
 
+    
     function renderCheckoutDetailsModal() {
       const { playerIndex, dartsUsed, turnAttempts, minDarts } = state.pendingCheckout;
       const player = state.match.players[playerIndex];
@@ -1580,14 +1634,17 @@
       });
 
       // Doppel-Versuche in dieser letzten Aufnahme (inkl. Check-Dart)
-      const maxAttemptsInTurn = dartsUsed === 1 ? 1 : dartsUsed - 1;
+      const maxAttemptsInTurn = getMaxDoubleAttemptsForCheckout(dartsUsed);
       if (turnAttempts > maxAttemptsInTurn) {
         state.pendingCheckout.turnAttempts = maxAttemptsInTurn;
+      }
+      if (turnAttempts < 1) {
+        state.pendingCheckout.turnAttempts = 1;
       }
 
       document.querySelectorAll('.chk-att-btn').forEach((btn) => {
         const att = Number(btn.getAttribute('data-turn-attempts'));
-        const impossible = att > maxAttemptsInTurn;
+        const impossible = att < 1 || att > maxAttemptsInTurn;
         btn.disabled = impossible;
 
         if (impossible) {
@@ -1784,7 +1841,7 @@
       submitTurn(scoredPoints);
     }
 
-    function submitTurn(rawScore) {
+   function submitTurn(rawScore) {
       if (!state.match) return;
       const score = Number(rawScore);
 
@@ -1808,22 +1865,18 @@
         return;
       }
 
-  const isBust = newRemaining < 0 || newRemaining === 1;
+      const isBust = newRemaining < 0 || newRemaining === 1;
 
-// 2. Wenn Start-Score <= 50 ODER neuer Restscore <= 50 (z. B. 100 -> 49 über Bull) -> Doppel-Versuche abfragen!
-if (!isBust && (current.score <= 50 || newRemaining <= 50)) {
-  openDoubleAttemptsModal(idx, score, isBust, newRemaining);
-  return;
-}
+      // 2. Prüfen, ob in diesem Wurf überhaupt ein Doppel-Versuch möglich war
+      if (hasPossibleDoubleAttempt(current.score, score, newRemaining, isBust)) {
+        const displayRest = isBust ? current.score : newRemaining;
+        openDoubleAttemptsModal(idx, score, isBust, displayRest);
+        return;
+      }
 
-if (isBust && current.score <= 50) {
-  openDoubleAttemptsModal(idx, score, isBust, current.score);
-  return;
-}
-
-// 3. Normaler Wurf ohne Doppel-Versuch
-commitRegularOrBustTurn(idx, score, isBust, 0);
-    }  
+      // 3. Kein Doppel-Versuch möglich -> direkt buchen
+      commitRegularOrBustTurn(idx, score, isBust, 0);
+    }
 
     function commitRegularOrBustTurn(idx, score, isBust, doubleAttemptsAdded = 0) {
       const current = state.match.players[idx];
