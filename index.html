@@ -3,18 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070a12" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>MadHouse 501</title>
-
-  <!-- Google Fonts: Inter für gestochen scharfe Zahlen ohne gepunktete Nullen -->
+  <title>MadHouse – 501 Double-Out</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,1976 +17,1726 @@
             sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
-          colors: {
-            arena: {
-              950: '#070a12',
-              900: '#0d1320',
-              850: '#121a2b',
-              800: '#182236',
-              700: '#24324d',
-            }
-          }
-        }
-      }
+        },
+      },
     };
   </script>
-
   <style>
-    /* Grundlegende Tablet- & Touch-Optimierungen */
     * {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       box-sizing: border-box;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "zero" 0;
     }
-
     html, body {
+      height: 100dvh;
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100dvh;
       overflow: hidden;
-      background-color: #070a12;
+      background-color: #090d16;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-feature-settings: "tnum" 1, "zero" 0;
-      font-variant-numeric: tabular-nums;
-      touch-action: manipulation;
     }
-
-    /* Tabellarische Ziffern ohne Punkt oder Schrägstrich in der Null */
-    .font-mono, .num-tabular {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
-      font-feature-settings: "tnum" 1, "zero" 0 !important;
+    .font-mono {
       font-variant-numeric: tabular-nums !important;
+      font-feature-settings: "tnum" 1, "zero" 0 !important;
     }
-
-    button {
-      touch-action: manipulation;
+    .key-press:active {
+      transform: scale(0.96);
     }
-
-    button:active {
-      transform: scale(0.97);
-    }
-
-    /* Dezente Scrollbars für Spielerlisten */
-    ::-webkit-scrollbar {
+    .custom-scroll::-webkit-scrollbar {
       width: 6px;
-      height: 6px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0d1320;
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #24324d;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.6);
       border-radius: 9999px;
     }
-
-    /* Animationen für Bust & Aktiv-Indikator */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 24px 2px rgba(16, 185, 129, 0.25); }
     }
-
-    .animate-shake {
-      animation: shake 0.4s ease-in-out;
+    .active-player-glow {
+      animation: pulseBorder 2.4s infinite;
     }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 24px rgba(16, 185, 129, 0.22); }
-      50% { box-shadow: 0 0 36px rgba(16, 185, 129, 0.42); }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
-
-    .active-player-card {
-      animation: pulseGlow 2.8s infinite ease-in-out;
-    }
-
-    /* Hochformat-Hinweis für optimale Tablet-Nutzung */
-    @media (max-width: 760px) and (orientation: portrait) {
-      #portrait-hint {
-        display: flex !important;
-      }
+    .pop-in {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
   </style>
 </head>
-<body class="bg-arena-950 text-slate-100 flex flex-col h-[100dvh] w-full overflow-hidden">
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden bg-slate-950 text-slate-100">
 
-  <!-- Optionaler Hinweis im schmalen Hochformat -->
-  <div id="portrait-hint" class="hidden fixed top-0 left-0 right-0 z-40 bg-amber-500/95 text-slate-950 text-xs font-bold py-1.5 px-4 items-center justify-center gap-2 shadow-lg">
-    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 17h16M7 4v16M17 4v16" />
-    </svg>
-    <span>Tipp: Drehe dein Tablet ins Querformat für die beste 2-Spieler-Ansicht.</span>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 1: SETUP SCREEN (Spielerwahl, Löschen, Profil-Erstellung & Start)-->
-  <!-- ===================================================================== -->
-  <section id="setup-screen" class="flex flex-col h-[100dvh] w-full max-w-7xl mx-auto p-3.5 md:p-5 justify-between gap-3.5">
-
-    <!-- Header Setup -->
-    <header class="flex items-center justify-between bg-arena-900/95 border border-arena-700/80 rounded-2xl px-4 md:px-5 py-3 shadow-xl shrink-0">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
-          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="5" />
-            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-            <path d="M18.5 5.5L13 11" stroke-linecap="round" />
+  <!-- ==================== SCREEN 1: STARTSEITE (MATCH-FORMAT) ==================== -->
+  <section id="screen-start" class="flex flex-col h-full w-full max-w-5xl mx-auto p-4 md:p-8 justify-between">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
           </svg>
         </div>
         <div>
-          <h1 class="text-lg md:text-2xl font-black tracking-tight text-white flex items-center gap-2">
-            MadHouse <span class="text-emerald-400">501</span>
-          </h1>
-          <p class="text-[11px] md:text-xs text-slate-400 font-medium">501 Double-Out Tablet Arena • 2-Spieler</p>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-white">MadHouse</h1>
+          <p class="text-xs md:text-sm text-slate-400">501 Double-Out • Tablet Arena</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 md:gap-2.5">
-        <!-- Toggle-Button im Header für die deutsche Sprachausgabe ('Caller: AN / AUS') -->
-        <button id="btn-setup-toggle-voice" type="button" class="flex items-center gap-2 bg-arena-800 hover:bg-arena-700 text-slate-100 border border-arena-700 font-bold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition shadow-md">
-          <span id="setup-voice-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span id="setup-voice-label">Caller: AN</span>
-        </button>
-
-        <!-- Button '+ Neuer Spieler' -->
-        <button id="btn-open-new-player" type="button" class="flex items-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-extrabold text-xs md:text-sm px-4 py-2.5 rounded-xl transition shadow-md">
-          <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      <button id="btn-toggle-voice-start" type="button" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition key-press">
+        <span id="voice-icon-start" class="text-emerald-400">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <span>+ Neuer Spieler</span>
-        </button>
-      </div>
+        </span>
+        <span id="voice-label-start">Caller: AN</span>
+      </button>
     </header>
 
-    <!-- Hauptbereich Setup: Spieler 1 (links) vs Spieler 2 (rechts) -->
-    <main class="grid grid-cols-1 md:grid-cols-11 gap-3.5 flex-1 min-h-0">
+    <!-- Center: Leg-Auswahl -->
+    <main class="flex-1 flex flex-col justify-center items-center my-4">
+      <div class="w-full max-w-3xl bg-slate-900/80 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col items-center text-center shadow-2xl">
+        <span class="px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-3">
+          Match-Distanz wählen
+        </span>
+        <h2 class="text-2xl md:text-4xl font-black text-white tracking-tight">Wie viele Legs zum Sieg?</h2>
+        <p id="best-of-subtitle" class="text-slate-400 text-sm md:text-base mt-1.5 font-medium">
+          First to 3 Legs (Best of 5)
+        </p>
 
-      <!-- Spieler 1 Auswahl-Panel -->
-      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-3.5 md:p-4 flex flex-col min-h-0 shadow-xl">
-        <div class="flex items-center justify-between mb-2.5 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-xs uppercase tracking-wider border border-emerald-500/30">Spieler 1</span>
-            <span id="starter-badge-0" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center gap-1">
-              <span>🎯</span> Beginnt
-            </span>
-          </div>
-          <span class="text-xs text-slate-400 font-medium">Profil wählen oder löschen</span>
+        <!-- Leg Buttons Grid -->
+        <div id="leg-options-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-3 w-full mt-7">
+          <!-- Wird per JS gerendert -->
         </div>
 
-        <!-- Ausgewählter Spieler 1 Vorschau -->
-        <div id="selected-p1-card" class="bg-arena-850 border border-emerald-500/45 rounded-xl p-3 mb-2.5 shrink-0"></div>
-
-        <!-- Liste aller Spielerprofile für Slot 1 -->
-        <div id="p1-profile-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
-      </div>
-
-      <!-- Mitte: VS & Anwurf-Umschalter ('Wer beginnt?') -->
-      <div class="md:col-span-1 flex md:flex-col items-center justify-center gap-2.5 shrink-0">
-        <div class="w-11 h-11 rounded-2xl bg-arena-850 border border-arena-700 flex items-center justify-center font-black text-slate-400 text-xs shadow-inner">
-          VS
+        <div class="mt-6 flex items-center gap-6 text-xs md:text-sm text-slate-400">
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> 501 Punkte
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Double-Out
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span> Wechselnder Anwurf
+          </span>
         </div>
-        <button id="btn-swap-starter" type="button" title="Anwurf wechseln" class="flex md:flex-col items-center justify-center gap-1.5 bg-arena-800 hover:bg-arena-700 text-amber-300 border border-amber-500/35 px-3 py-2.5 rounded-xl font-bold text-xs transition shadow-md">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-          </svg>
-          <span class="text-center leading-tight">Anwurf</span>
-        </button>
       </div>
-
-      <!-- Spieler 2 Auswahl-Panel -->
-      <div class="md:col-span-5 bg-arena-900/90 border border-arena-700/80 rounded-2xl p-3.5 md:p-4 flex flex-col min-h-0 shadow-xl">
-        <div class="flex items-center justify-between mb-2.5 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-400 font-extrabold text-xs uppercase tracking-wider border border-sky-500/30">Spieler 2</span>
-            <span id="starter-badge-1" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/40 flex items-center gap-1">
-              <span>🎯</span> Beginnt
-            </span>
-          </div>
-          <span class="text-xs text-slate-400 font-medium">Profil wählen oder löschen</span>
-        </div>
-
-        <!-- Ausgewählter Spieler 2 Vorschau -->
-        <div id="selected-p2-card" class="bg-arena-850 border border-sky-500/45 rounded-xl p-3 mb-2.5 shrink-0"></div>
-
-        <!-- Liste aller Spielerprofile für Slot 2 -->
-        <div id="p2-profile-list" class="flex flex-col gap-2 overflow-y-auto pr-1 flex-1"></div>
-      </div>
-
     </main>
 
-    <!-- Footer Setup: Match Starten -->
-    <footer class="shrink-0 flex items-center justify-between gap-4 bg-arena-900/95 border border-arena-700/80 rounded-2xl px-4 md:px-5 py-3 shadow-xl">
-      <div id="setup-footer-status" class="hidden sm:flex items-center gap-2.5 text-xs text-slate-400">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-        <span>Modus: <strong class="text-slate-200">501 Double-Out Tablet Arena</strong> • MadHouse Caller & Lokaler Speicher bereit</span>
-      </div>
-      <button id="btn-start-match" type="button" class="w-full sm:w-auto flex-1 sm:flex-initial sm:min-w-[300px] bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-black text-base md:text-lg py-3 px-8 rounded-xl shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2.5 transition">
-        <span>501 Match starten</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+    <!-- Footer: Weiter zur Spielerauswahl -->
+    <footer class="pt-3 border-t border-slate-800 flex justify-end">
+      <button id="btn-to-setup" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-3 key-press">
+        <span>Weiter zur Spielerauswahl</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M12 5l7 7-7 7" />
         </svg>
       </button>
     </footer>
   </section>
 
-
-  <!-- ===================================================================== -->
-  <!-- VIEW 2: GAME SCREEN (501 Double-Out Arena - 100dvh, kein Scrollen)    -->
-  <!-- ===================================================================== -->
-  <section id="game-screen" class="hidden flex-col h-[100dvh] w-full p-3 md:p-4 gap-3 overflow-hidden">
-
-    <!-- Top-Bar / Kopfzeile -->
-    <header class="flex items-center justify-between bg-arena-900 border border-arena-700/80 rounded-2xl px-3.5 md:px-4 py-2.5 shrink-0 shadow-lg">
-      <!-- Links: Zurück-zum-Setup-Button & Leg-Anzeige -->
-      <div class="flex items-center gap-2.5 md:gap-3.5">
-        <button id="btn-back-setup" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
-          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+  <!-- ==================== SCREEN 2: SPIELERAUSWAHL ==================== -->
+  <section id="screen-setup" class="hidden flex-col h-full w-full max-w-6xl mx-auto p-4 md:p-6 justify-between">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div class="flex items-center gap-3">
+        <button id="btn-back-to-start" type="button" class="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 transition key-press" title="Zurück zur Leg-Auswahl">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          <span>Setup</span>
         </button>
-
-        <div class="h-6 w-px bg-arena-700"></div>
-
-        <!-- Leg & Spielstand -->
-        <div class="flex items-center gap-2.5 bg-arena-950/90 border border-arena-700/80 px-3.5 py-1.5 rounded-xl">
-          <span id="game-leg-label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Leg 1</span>
-          <span class="text-slate-600">|</span>
-          <div class="flex items-center gap-1.5 font-mono font-black text-sm md:text-base">
-            <span id="leg-score-p1" class="text-emerald-400">0</span>
-            <span class="text-slate-500">:</span>
-            <span id="leg-score-p2" class="text-sky-400">0</span>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-white">Spielerauswahl</h1>
+            <span id="setup-format-badge" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold">
+              First to 3 Legs
+            </span>
           </div>
+          <p class="text-xs text-slate-400">Wähle 2 Spieler oder verwalte Profile</p>
         </div>
       </div>
 
-      <!-- Rechts: Caller-Sprachausgabe-Toggle, Sound-Toggle und 'Neues Leg'-Button -->
-      <div class="flex items-center gap-2">
-        <!-- Caller-Sprachausgabe-Toggle -->
-        <button id="btn-toggle-voice" type="button" title="Deutscher Dart-Caller an/aus" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 text-slate-200 font-bold text-xs md:text-sm transition">
-          <span id="game-voice-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span id="game-voice-label">Caller: AN</span>
+      <div class="flex items-center gap-2.5">
+        <button id="btn-toggle-voice-setup" type="button" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold text-sm transition key-press">
+          <span id="voice-icon-setup" class="text-emerald-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </span>
+          <span id="voice-label-setup">Caller: AN</span>
         </button>
 
-        <!-- Sound-Toggle -->
-        <button id="btn-toggle-audio" type="button" title="Klick-Töne an/aus" class="p-2.5 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 text-slate-200 transition">
-          <svg id="icon-audio-on" class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        <button id="btn-open-new-player" type="button" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold text-sm transition key-press">
+          <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 5v14M5 12h14" />
           </svg>
-          <svg id="icon-audio-off" class="w-5 h-5 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-          </svg>
-        </button>
-
-        <!-- Neues Leg -->
-        <button id="btn-reset-leg" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 border border-arena-700 font-bold text-xs md:text-sm transition">
-          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          <span>Neues Leg</span>
+          <span>Neuer Spieler</span>
         </button>
       </div>
     </header>
 
-    <!-- Haupt-Grid im Game-Screen: Links Scoreboard (7 Spalten), Rechts Eingabe (5 Spalten) -->
-    <main class="grid grid-cols-12 gap-3 md:gap-4 flex-1 min-h-0 overflow-hidden">
-
-      <!-- LINKE SEITE: 2 Spieler-Karten nebeneinander -->
-      <div class="col-span-12 lg:col-span-7 grid grid-cols-2 gap-3 md:gap-4 h-full min-h-0">
-
-        <!-- SPIELER 1 KARTE -->
-        <article id="card-player-0" class="relative flex flex-col justify-between bg-arena-900 border-2 border-emerald-500 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden active-player-card">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="game-p0-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl shrink-0 overflow-hidden border border-white/15"></div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span id="game-p0-starter" title="Hat dieses Leg angeworfen" class="text-xs">🎯</span>
-                  <h2 id="game-p0-name" class="font-extrabold text-base md:text-xl text-white truncate">Spieler 1</h2>
-                </div>
-                <p id="game-p0-turn-badge" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
-                  <span>▶</span> Am Wurf
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- RIESIGE RESTPUNKTE -->
-          <div class="my-auto flex flex-col items-center justify-center py-2">
-            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">Restpunkte</span>
-            <div id="game-p0-remaining" class="font-mono font-extrabold text-6xl sm:text-7xl xl:text-[5.5rem] leading-none tracking-tight text-white">
-              501
-            </div>
-
-            <!-- Checkout-Vorschlag Box -->
-            <div id="game-p0-checkout-box" class="mt-3 w-full max-w-xs bg-arena-950/90 border border-arena-700/90 rounded-2xl px-3.5 py-2 text-center">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Checkout-Weg</span>
-              <span id="game-p0-checkout" class="font-mono font-extrabold text-sm md:text-base text-slate-400">—</span>
-            </div>
-          </div>
-
-          <!-- Kennzahlen Footer (Leg-Average, Darts, Letzter Wurf) -->
-          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-arena-700/80 shrink-0 text-center">
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Leg-Ø</span>
-              <span id="game-p0-avg" class="font-mono font-extrabold text-sm md:text-lg text-emerald-400">0.0</span>
-            </div>
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Darts</span>
-              <span id="game-p0-darts" class="font-mono font-extrabold text-sm md:text-lg text-slate-200">0</span>
-            </div>
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Letzter</span>
-              <span id="game-p0-last" class="font-mono font-extrabold text-sm md:text-lg text-amber-300">—</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- SPIELER 2 KARTE -->
-        <article id="card-player-1" class="relative flex flex-col justify-between bg-arena-900/75 border-2 border-arena-700/80 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="game-p1-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl shrink-0 overflow-hidden border border-white/15"></div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span id="game-p1-starter" title="Hat dieses Leg angeworfen" class="text-xs hidden">🎯</span>
-                  <h2 id="game-p1-name" class="font-extrabold text-base md:text-xl text-white truncate">Spieler 2</h2>
-                </div>
-                <p id="game-p1-turn-badge" class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                  Wartet
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- RIESIGE RESTPUNKTE -->
-          <div class="my-auto flex flex-col items-center justify-center py-2">
-            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-1">Restpunkte</span>
-            <div id="game-p1-remaining" class="font-mono font-extrabold text-6xl sm:text-7xl xl:text-[5.5rem] leading-none tracking-tight text-slate-200">
-              501
-            </div>
-
-            <!-- Checkout-Vorschlag Box -->
-            <div id="game-p1-checkout-box" class="mt-3 w-full max-w-xs bg-arena-950/90 border border-arena-700/90 rounded-2xl px-3.5 py-2 text-center">
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Checkout-Weg</span>
-              <span id="game-p1-checkout" class="font-mono font-extrabold text-sm md:text-base text-slate-400">—</span>
-            </div>
-          </div>
-
-          <!-- Kennzahlen Footer (Leg-Average, Darts, Letzter Wurf) -->
-          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-arena-700/80 shrink-0 text-center">
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Leg-Ø</span>
-              <span id="game-p1-avg" class="font-mono font-extrabold text-sm md:text-lg text-sky-400">0.0</span>
-            </div>
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Darts</span>
-              <span id="game-p1-darts" class="font-mono font-extrabold text-sm md:text-lg text-slate-200">0</span>
-            </div>
-            <div class="bg-arena-850/90 rounded-xl py-2 px-1.5">
-              <span class="block text-[10px] font-bold uppercase text-slate-400">Letzter</span>
-              <span id="game-p1-last" class="font-mono font-extrabold text-sm md:text-lg text-amber-300">—</span>
-            </div>
-          </div>
-        </article>
-
+    <!-- Player Selection Grid -->
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 my-3 flex-1 min-h-0">
+      <!-- Spieler 1 Auswahl -->
+      <div class="flex flex-col bg-slate-900/75 border border-slate-800 rounded-2xl p-4 min-h-0">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Spieler 1</span>
+          <button id="btn-starter-p1" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+            Wirft an
+          </button>
+        </div>
+        <div id="p1-list" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1"></div>
       </div>
 
-      <!-- RECHTE SEITE: Schnellauswahl (Top-Scores) & Ziffernblock + Undo -->
-      <div class="col-span-12 lg:col-span-5 flex flex-col gap-3 h-full min-h-0">
-
-        <!-- 1. SCHNELLAUSWAHL (Top-Scores des aktuell aktiven Spielers) -->
-        <div class="bg-arena-900 border border-arena-700/80 rounded-2xl p-3 shrink-0 shadow-lg">
-          <div class="flex items-center justify-between mb-2 px-1">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-              </svg>
-              <span>Schnellauswahl (Top-Scores) • <span id="quick-scores-player-name" class="text-white">Spieler 1</span></span>
-            </span>
-          </div>
-
-          <!-- 6 dynamische Schnellauswahl-Buttons -->
-          <div id="quick-scores-grid" class="grid grid-cols-3 gap-2">
-            <!-- Wird per JS befüllt -->
-          </div>
+      <!-- Spieler 2 Auswahl -->
+      <div class="flex flex-col bg-slate-900/75 border border-slate-800 rounded-2xl p-4 min-h-0">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Spieler 2</span>
+          <button id="btn-starter-p2" type="button" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition">
+            Als Anwerfer setzen
+          </button>
         </div>
-
-        <!-- 2. EINGABE-VORSCHAU, UNDO & NUMPAD -->
-        <div class="bg-arena-900 border border-arena-700/80 rounded-2xl p-3 flex flex-col flex-1 min-h-0 shadow-lg">
-
-          <!-- Live-Eingabe Display + Rückgängig (Undo) Button -->
-          <div class="flex items-stretch gap-2 mb-2.5 shrink-0">
-            <div id="input-display-box" class="flex-1 bg-arena-950 border-2 border-arena-700 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0">
-              <div class="flex flex-col min-w-0 pr-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">3-Dart Aufnahme</span>
-                <span id="input-validation-hint" class="text-xs font-semibold text-slate-500 truncate">Wert eingeben oder Top-Score wählen</span>
-              </div>
-              <div id="input-value-display" class="font-mono font-black text-3xl md:text-4xl text-slate-500 tracking-wider text-right shrink-0">
-                0
-              </div>
-            </div>
-
-            <!-- Rückgängig (Undo) Button -->
-            <button id="btn-undo" type="button" disabled title="Letzten Wurf rückgängig machen" class="px-3.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-35 disabled:pointer-events-none text-amber-300 border border-amber-500/40 font-extrabold text-xs flex flex-col items-center justify-center gap-1 transition shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-              </svg>
-              <span>Undo</span>
-            </button>
-          </div>
-
-          <!-- Ziffernblock 1-9, C, 0, OK -->
-          <div class="grid grid-cols-3 gap-2 flex-1 min-h-0">
-            <button type="button" data-num="1" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">1</button>
-            <button type="button" data-num="2" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">2</button>
-            <button type="button" data-num="3" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">3</button>
-
-            <button type="button" data-num="4" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">4</button>
-            <button type="button" data-num="5" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">5</button>
-            <button type="button" data-num="6" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">6</button>
-
-            <button type="button" data-num="7" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">7</button>
-            <button type="button" data-num="8" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">8</button>
-            <button type="button" data-num="9" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">9</button>
-
-            <!-- Löschen (C) -->
-            <button id="btn-num-clear" type="button" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/35 font-extrabold text-xl md:text-2xl rounded-xl shadow transition flex items-center justify-center">
-              C
-            </button>
-
-            <!-- 0 -->
-            <button type="button" data-num="0" class="numpad-btn bg-arena-800 hover:bg-arena-700 text-white font-mono font-extrabold text-2xl md:text-3xl rounded-xl border border-arena-700/80 shadow transition">0</button>
-
-            <!-- Bestätigen (OK) -->
-            <button id="btn-num-ok" type="button" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xl md:text-2xl rounded-xl shadow-lg shadow-emerald-950/50 transition flex items-center justify-center">
-              OK
-            </button>
-          </div>
-
-        </div>
-
+        <div id="p2-list" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1"></div>
       </div>
     </main>
+
+    <!-- Start Match Footer -->
+    <footer class="pt-3 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div id="setup-match-preview" class="text-sm text-slate-400">
+        Bereit für das Match
+      </div>
+      <button id="btn-start-match" type="button" class="w-full sm:w-auto px-10 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-3 key-press">
+        <span>Match starten</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </button>
+    </footer>
   </section>
 
-
-  <!-- ===================================================================== -->
-  <!-- OVERLAY: BUST FEEDBACK BANNER                                         -->
-  <!-- ===================================================================== -->
-  <div id="bust-overlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-rose-950/40 backdrop-blur-[2px]">
-    <div class="bg-rose-600 text-white border-4 border-rose-300 rounded-3xl px-10 py-6 shadow-2xl text-center animate-shake">
-      <div class="text-5xl md:text-6xl font-black tracking-widest uppercase">BUST!</div>
-      <div id="bust-reason-text" class="text-sm md:text-base font-bold text-rose-100 mt-1">Überworfen – Punktestand bleibt bestehen</div>
-    </div>
-  </div>
-
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: LEG GEWONNEN (Spieler-Statistiken & Nächstes Leg)              -->
-  <!-- ===================================================================== -->
-  <div id="leg-win-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-arena-900 border-2 border-emerald-500/70 rounded-3xl max-w-xl w-full p-6 md:p-7 shadow-2xl text-center">
-      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-3xl mb-3">
-        🏆
-      </div>
-      <p class="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-400">Game Shot & The Leg!</p>
-      <h2 id="win-player-name" class="text-2xl md:text-3xl font-black text-white mt-1">Spieler 1 gewinnt Leg 1</h2>
-      <p id="win-leg-score-line" class="text-sm font-bold text-slate-400 mt-1">Leg-Stand: 1 : 0</p>
-
-      <!-- Leg-Statistik Vergleich -->
-      <div class="grid grid-cols-2 gap-3 my-5 text-left">
-        <div class="bg-arena-850 border border-arena-700 rounded-2xl p-4">
-          <div id="win-stat-p0-name" class="font-extrabold text-emerald-400 text-sm truncate mb-2">Spieler 1</div>
-          <div class="space-y-1 text-xs md:text-sm">
-            <div class="flex justify-between"><span class="text-slate-400">3-Dart Ø:</span><span id="win-stat-p0-avg" class="font-mono font-bold text-white">0.0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Darts im Leg:</span><span id="win-stat-p0-darts" class="font-mono font-bold text-white">0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Höchster Score:</span><span id="win-stat-p0-high" class="font-mono font-bold text-amber-300">0</span></div>
-          </div>
-        </div>
-
-        <div class="bg-arena-850 border border-arena-700 rounded-2xl p-4">
-          <div id="win-stat-p1-name" class="font-extrabold text-sky-400 text-sm truncate mb-2">Spieler 2</div>
-          <div class="space-y-1 text-xs md:text-sm">
-            <div class="flex justify-between"><span class="text-slate-400">3-Dart Ø:</span><span id="win-stat-p1-avg" class="font-mono font-bold text-white">0.0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Darts im Leg:</span><span id="win-stat-p1-darts" class="font-mono font-bold text-white">0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Höchster Score:</span><span id="win-stat-p1-high" class="font-mono font-bold text-amber-300">0</span></div>
-          </div>
+  <!-- ==================== SCREEN 3: 501 GAME ARENA ==================== -->
+  <section id="screen-game" class="hidden flex-col h-full w-full p-3 md:p-4 gap-3">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-2 shrink-0">
+      <div class="flex items-center gap-3">
+        <button id="btn-back-setup" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs md:text-sm font-semibold flex items-center gap-1.5 transition key-press">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+          <span>Menü</span>
+        </button>
+        <div class="h-5 w-px bg-slate-800"></div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-white tracking-tight text-sm md:text-base">MadHouse</span>
+          <span id="game-format-indicator" class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-xs font-bold">
+            First to 3 Legs
+          </span>
         </div>
       </div>
 
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button id="btn-win-to-setup" type="button" class="flex-1 py-3.5 px-4 rounded-xl bg-arena-800 hover:bg-arena-700 border border-arena-700 font-bold text-slate-200 transition">
-          Zum Setup
+      <!-- Status / Toast Banner -->
+      <div id="game-status-banner" class="hidden sm:flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-semibold text-slate-300">
+        Leg 1 • Anwurf: Spieler 1
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-voice-game" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition key-press" title="Caller Stimme an/aus">
+          <svg id="voice-icon-game" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
         </button>
-        <button id="btn-next-leg" type="button" class="flex-[2] py-3.5 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-base md:text-lg shadow-lg transition">
-          Nächstes Leg starten ▶
+        <button id="btn-undo" type="button" disabled class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-35 disabled:pointer-events-none border border-amber-500/30 text-amber-300 text-xs md:text-sm font-bold flex items-center gap-1.5 transition key-press">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 7v6h6" />
+            <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13" />
+          </svg>
+          <span>Rückgängig</span>
+        </button>
+        <button id="btn-reset-leg" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs md:text-sm font-semibold transition key-press">
+          Leg neu
         </button>
       </div>
+    </header>
+
+    <!-- Main Content: Left Scoreboards | Right Input Pad -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0">
+      <!-- LEFT: 2 Player Cards (7 Cols on lg) -->
+      <div class="lg:col-span-7 grid grid-cols-2 gap-3 min-h-0">
+        <!-- Player 1 Card -->
+        <div id="card-p1" class="relative flex flex-col justify-between bg-slate-900/90 border-2 border-emerald-500 rounded-3xl p-4 md:p-5 transition-all min-h-0 active-player-glow">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="game-p1-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-slate-800 flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden border border-slate-700"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="game-p1-starter-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="Anwurf in diesem Leg"></span>
+                  <h2 id="game-p1-name" class="font-extrabold text-base md:text-xl text-white truncate">Spieler 1</h2>
+                </div>
+                <p id="game-p1-turn-label" class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Am Zug</p>
+              </div>
+            </div>
+            <!-- Legs Counter -->
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Legs</span>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <div id="game-p1-leg-dots" class="flex gap-1"></div>
+                <span id="game-p1-legs" class="font-mono text-xl md:text-2xl font-black text-emerald-400 ml-1">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Remaining Score -->
+          <div class="my-auto flex flex-col items-center justify-center py-2">
+            <div id="game-p1-score" class="font-mono text-6xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-none">
+              501
+            </div>
+            <div id="game-p1-checkout-box" class="mt-3 min-h-[36px] flex items-center justify-center">
+              <span id="game-p1-checkout" class="hidden px-3.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-sm md:text-base font-bold tracking-wide">
+                T20 T20 D20
+              </span>
+            </div>
+          </div>
+
+          <!-- Stats Footer -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800/80 text-center">
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">3-Dart Avg</div>
+              <div id="game-p1-avg" class="font-mono text-sm md:text-base font-bold text-slate-200">0.0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">Darts</div>
+              <div id="game-p1-darts" class="font-mono text-sm md:text-base font-bold text-slate-200">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">Letzter</div>
+              <div id="game-p1-last" class="font-mono text-sm md:text-base font-bold text-emerald-400">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player 2 Card -->
+        <div id="card-p2" class="relative flex flex-col justify-between bg-slate-900/50 border-2 border-slate-800 rounded-3xl p-4 md:p-5 transition-all min-h-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="game-p2-avatar" class="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-slate-800 flex items-center justify-center font-bold text-lg shrink-0 overflow-hidden border border-slate-700"></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="game-p2-starter-dot" class="hidden w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0" title="Anwurf in diesem Leg"></span>
+                  <h2 id="game-p2-name" class="font-extrabold text-base md:text-xl text-white truncate">Spieler 2</h2>
+                </div>
+                <p id="game-p2-turn-label" class="text-xs font-bold text-slate-500 uppercase tracking-wider">Wartet</p>
+              </div>
+            </div>
+            <!-- Legs Counter -->
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Legs</span>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <div id="game-p2-leg-dots" class="flex gap-1"></div>
+                <span id="game-p2-legs" class="font-mono text-xl md:text-2xl font-black text-sky-400 ml-1">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Remaining Score -->
+          <div class="my-auto flex flex-col items-center justify-center py-2">
+            <div id="game-p2-score" class="font-mono text-6xl sm:text-7xl xl:text-8xl font-black tracking-tight text-slate-300 leading-none">
+              501
+            </div>
+            <div id="game-p2-checkout-box" class="mt-3 min-h-[36px] flex items-center justify-center">
+              <span id="game-p2-checkout" class="hidden px-3.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-sm md:text-base font-bold tracking-wide">
+                T20 T20 D20
+              </span>
+            </div>
+          </div>
+
+          <!-- Stats Footer -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800/80 text-center">
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">3-Dart Avg</div>
+              <div id="game-p2-avg" class="font-mono text-sm md:text-base font-bold text-slate-200">0.0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">Darts</div>
+              <div id="game-p2-darts" class="font-mono text-sm md:text-base font-bold text-slate-200">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400 font-medium">Letzter</div>
+              <div id="game-p2-last" class="font-mono text-sm md:text-base font-bold text-sky-400">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Top Scores Quick Select + Keypad (5 Cols on lg) -->
+      <div class="lg:col-span-5 flex flex-col bg-slate-900/90 border border-slate-800 rounded-3xl p-3.5 md:p-4 gap-3 min-h-0">
+        <!-- Personal Top-Scores Section -->
+        <div class="shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="quick-scores-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Top-Scores • Spieler 1
+            </span>
+            <span class="text-[11px] text-slate-500">1-Tipp Eingabe</span>
+          </div>
+          <div id="quick-scores-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Score Input Display -->
+        <div class="shrink-0 bg-slate-950 border border-slate-800 rounded-2xl px-4 py-2.5 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-500 font-bold block">Aufnahme</span>
+            <span id="input-preview-hint" class="text-xs text-slate-400">Tippe Punkte (0–180)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="score-input-display" class="font-mono text-3xl md:text-4xl font-black text-white min-w-[72px] text-right">
+              0
+            </span>
+            <button id="btn-clear-input" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition key-press" title="Eingabe löschen">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+                <line x1="18" y1="9" x2="12" y2="15" />
+                <line x1="12" y1="9" x2="18" y2="15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Numeric Keypad -->
+        <div class="grid grid-cols-3 gap-2 flex-1 min-h-0">
+          <button type="button" data-num="1" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">1</button>
+          <button type="button" data-num="2" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">2</button>
+          <button type="button" data-num="3" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">3</button>
+          <button type="button" data-num="4" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">4</button>
+          <button type="button" data-num="5" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">5</button>
+          <button type="button" data-num="6" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">6</button>
+          <button type="button" data-num="7" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">7</button>
+          <button type="button" data-num="8" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">8</button>
+          <button type="button" data-num="9" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">9</button>
+
+          <button id="btn-submit-zero" type="button" class="rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-sm md:text-base transition key-press">
+            0 / Kein Score
+          </button>
+          <button type="button" data-num="0" class="num-btn rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-white font-mono text-2xl font-bold transition key-press">0</button>
+          <button id="btn-submit-score" type="button" class="rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xl tracking-wide shadow-lg shadow-emerald-500/20 transition key-press">
+            OK
+          </button>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: NEUER SPIELER ANLEGEN                                          -->
-  <!-- ===================================================================== -->
-  <div id="new-player-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-arena-900 border border-arena-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-xl font-black text-white">Neues Spielerprofil</h3>
-        <button id="btn-close-new-player" type="button" class="w-9 h-9 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-400 flex items-center justify-center font-bold">✕</button>
+  <!-- ==================== MODAL: NEUER SPIELER ==================== -->
+  <div id="modal-new-player" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-extrabold text-white">Neues Spielerprofil</h3>
+        <button id="btn-close-modal" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
       <form id="form-new-player" class="space-y-4">
         <div>
-          <label for="input-player-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Spielername</label>
-          <input id="input-player-name" type="text" maxlength="18" required placeholder="z. B. Lukas" class="w-full bg-arena-950 border border-arena-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-white font-bold outline-none" />
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Name</label>
+          <input id="input-player-name" type="text" required maxlength="18" placeholder="z. B. Pascal" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-emerald-500" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Avatar-Farbe wählen</label>
-          <div id="avatar-color-picker" class="grid grid-cols-6 gap-2"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Oder eigenes Profilbild (optional)</label>
-          <div class="flex items-center gap-3 bg-arena-950 border border-arena-700 rounded-xl p-2.5">
-            <div id="new-player-avatar-preview" class="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center font-black text-lg text-white shrink-0 overflow-hidden">
-              ?
-            </div>
-            <label class="flex-1 cursor-pointer bg-arena-800 hover:bg-arena-700 text-slate-200 text-xs font-bold py-2.5 px-3 rounded-lg text-center border border-arena-700 transition">
-              <span>Bild auswählen...</span>
-              <input id="input-player-photo" type="file" accept="image/*" class="hidden" />
-            </label>
-            <button id="btn-clear-photo" type="button" class="hidden text-xs text-rose-400 font-bold px-2 py-1">Entfernen</button>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Avatar-Farbe</label>
+          <div id="color-picker" class="flex gap-2.5">
+            <button type="button" data-color="#10b981" class="color-opt w-9 h-9 rounded-full bg-emerald-500 ring-2 ring-white ring-offset-2 ring-offset-slate-900"></button>
+            <button type="button" data-color="#0ea5e9" class="color-opt w-9 h-9 rounded-full bg-sky-500"></button>
+            <button type="button" data-color="#f59e0b" class="color-opt w-9 h-9 rounded-full bg-amber-500"></button>
+            <button type="button" data-color="#ec4899" class="color-opt w-9 h-9 rounded-full bg-pink-500"></button>
+            <button type="button" data-color="#8b5cf6" class="color-opt w-9 h-9 rounded-full bg-violet-500"></button>
           </div>
         </div>
 
-        <div class="flex gap-3 pt-2">
-          <button id="btn-cancel-new-player" type="button" class="flex-1 py-3 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-300 font-bold">Abbrechen</button>
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">Speichern</button>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Profilbild (optional)</label>
+          <div class="flex items-center gap-3">
+            <div id="avatar-preview-box" class="w-14 h-14 rounded-2xl bg-emerald-500 flex items-center justify-center font-black text-xl text-slate-950 overflow-hidden shrink-0">
+              ?
+            </div>
+            <label class="flex-1 cursor-pointer px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-center text-sm font-semibold text-slate-200 transition">
+              <span>Foto wählen / aufnehmen</span>
+              <input id="input-player-avatar" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-3">
+          <button type="button" id="btn-cancel-modal" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">
+            Abbrechen
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
+            Speichern
+          </button>
         </div>
       </form>
     </div>
   </div>
 
-
-  <!-- ===================================================================== -->
-  <!-- MODAL: BESTÄTIGUNGS-DIALOG (Spieler löschen / Leg zurücksetzen)       -->
-  <!-- ===================================================================== -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-arena-900 border border-arena-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <h3 id="confirm-modal-title" class="text-lg font-black text-white mb-2">Spieler wirklich löschen?</h3>
-      <p id="confirm-modal-text" class="text-sm text-slate-400 mb-5">Möchtest du dieses Profil wirklich entfernen?</p>
-      <div class="flex gap-3">
-        <button id="btn-confirm-cancel" type="button" class="flex-1 py-3 rounded-xl bg-arena-800 hover:bg-arena-700 text-slate-200 font-bold">Abbrechen</button>
-        <button id="btn-confirm-ok" type="button" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black">Löschen</button>
+  <!-- ==================== MODAL: SPIELER LÖSCHEN ==================== -->
+  <div id="modal-delete-player" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 shadow-2xl pop-in text-center">
+      <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-white">Spieler löschen?</h3>
+      <p id="delete-player-text" class="text-sm text-slate-400 mt-2">
+        Möchtest du dieses Profil wirklich dauerhaft entfernen?
+      </p>
+      <div class="mt-6 flex gap-3">
+        <button id="btn-cancel-delete" type="button" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">
+          Abbrechen
+        </button>
+        <button id="btn-confirm-delete" type="button" class="flex-1 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black">
+          Löschen
+        </button>
       </div>
     </div>
   </div>
 
+  <!-- ==================== OVERLAY: BUST / LEG / MATCH WON ==================== -->
+  <div id="overlay-banner" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="overlay-card" class="bg-slate-900 border-2 border-emerald-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in">
+      <div id="overlay-badge" class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-3">
+        Game Shot!
+      </div>
+      <h2 id="overlay-title" class="text-3xl md:text-4xl font-black text-white mb-2">Pascal gewinnt!</h2>
+      <p id="overlay-subtitle" class="text-slate-400 text-sm md:text-base mb-6">
+        3-Dart Average: 62.4 • 24 Darts
+      </p>
+      <div id="overlay-actions" class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-overlay-secondary" type="button" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">
+          Zur Startseite
+        </button>
+        <button id="btn-overlay-primary" type="button" class="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">
+          Nächstes Leg
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: Spiellogik, Checkout-Tabelle, Caller, Audio & DataStore   -->
-  <!-- ===================================================================== -->
   <script>
     /**
-     * =========================================================================
-     * 1. CHECKOUT-TABELLE & DART-REGELWERK (501 Double Out)
-     * =========================================================================
+     * ============================================================================
+     * 1. DATASTORE (Gekapselt für spätere Supabase-Anbindung)
+     * ============================================================================
      */
-    const CHECKOUT_TABLE = {
-      170: "T20 T20 Bull", 167: "T20 T19 Bull", 164: "T20 T18 Bull", 161: "T20 T17 Bull",
-      160: "T20 T20 D20", 158: "T20 T20 D19", 157: "T20 T19 D20", 156: "T20 T20 D18",
-      155: "T20 T19 D19", 154: "T20 T18 D20", 153: "T20 T19 D18", 152: "T20 T20 D16",
-      151: "T20 T17 D20", 150: "T20 T18 D18", 149: "T20 T19 D16", 148: "T20 T16 D20",
-      147: "T20 T17 D18", 146: "T20 T18 D16", 145: "T20 T15 D20", 144: "T20 T20 D12",
-      143: "T20 T17 D16", 142: "T20 T14 D20", 141: "T20 T19 D12", 140: "T20 T20 D10",
-      139: "T19 T14 D20", 138: "T20 T18 D12", 137: "T20 T19 D10", 136: "T20 T20 D8",
-      135: "T20 T17 D12", 134: "T20 T14 D16", 133: "T20 T19 D8", 132: "Bull Bull D16",
-      131: "T20 T13 D16", 130: "T20 T18 D8", 129: "T19 T16 D12", 128: "T18 T14 D16",
-      127: "T20 T17 D8", 126: "T19 T19 D6", 125: "25 T20 D20", 124: "T20 T16 D8",
-      123: "T19 T16 D9", 122: "T18 T20 D4", 121: "T20 T11 D14", 120: "T20 20 D20",
-      119: "T19 T12 D13", 118: "T20 18 D20", 117: "T20 17 D20", 116: "T20 16 D20",
-      115: "T20 15 D20", 114: "T20 14 D20", 113: "T20 13 D20", 112: "T20 12 D20",
-      111: "T20 19 D16", 110: "T20 10 D20", 109: "T20 9 D20", 108: "T20 16 D16",
-      107: "T19 10 D20", 106: "T20 6 D20", 105: "T20 13 D16", 104: "T18 10 D20",
-      103: "T19 6 D20", 102: "T20 10 D16", 101: "T17 10 D20", 100: "T20 D20",
-      99: "T19 10 D16", 98: "T20 D19", 97: "T19 D20", 96: "T20 D18",
-      95: "T19 D19", 94: "T18 D20", 93: "T19 D18", 92: "T20 D16",
-      91: "T17 D20", 90: "T18 D18", 89: "T19 D16", 88: "T16 D20",
-      87: "T17 D18", 86: "T18 D16", 85: "T15 D20", 84: "T20 D12",
-      83: "T17 D16", 82: "Bull D16", 81: "T19 D12", 80: "T20 D10",
-      79: "T13 D20", 78: "T18 D12", 77: "T19 D10", 76: "T20 D8",
-      75: "T17 D12", 74: "T14 D16", 73: "T19 D8", 72: "T16 D12",
-      71: "T13 D16", 70: "T18 D8", 69: "T19 D6", 68: "T20 D4",
-      67: "T17 D8", 66: "T10 D18", 65: "25 D20", 64: "T16 D8",
-      63: "T13 D12", 62: "T10 D16", 61: "25 D18", 60: "20 D20",
-      59: "19 D20", 58: "18 D20", 57: "17 D20", 56: "16 D20",
-      55: "15 D20", 54: "14 D20", 53: "13 D20", 52: "12 D20",
-      51: "19 D16", 50: "Bull", 49: "17 D16", 48: "16 D16",
-      47: "15 D16", 46: "6 D20", 45: "13 D16", 44: "12 D16",
-      43: "11 D16", 42: "10 D16", 41: "9 D16", 40: "D20",
-      39: "7 D16", 38: "D19", 37: "5 D16", 36: "D18",
-      35: "3 D16", 34: "D17", 33: "1 D16", 32: "D16",
-      31: "15 D8", 30: "D15", 29: "13 D8", 28: "D14",
-      27: "11 D8", 26: "D13", 25: "9 D8", 24: "D12",
-      23: "7 D8", 22: "D11", 21: "5 D8", 20: "D10",
-      19: "3 D8", 18: "D9", 17: "1 D8", 16: "D8",
-      15: "7 D4", 14: "D7", 13: "5 D4", 12: "D6",
-      11: "3 D4", 10: "D5", 9: "1 D4", 8: "D4",
-      7: "3 D2", 6: "D3", 5: "1 D2", 4: "D2",
-      3: "1 D1", 2: "D1"
-    };
+    const DataStore = {
+      STORAGE_KEY: 'madhouse_v1',
 
-    const IMPOSSIBLE_3_DART_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
-    const BOGEY_FINISHES = new Set([169, 168, 166, 165, 163, 162, 159]);
-    const DEFAULT_QUICK_SCORES = [26, 41, 45, 60, 85, 100];
-
-    const AVATAR_COLORS = [
-      { id: 'emerald', bg: 'bg-emerald-600' },
-      { id: 'sky',     bg: 'bg-sky-600' },
-      { id: 'amber',   bg: 'bg-amber-600' },
-      { id: 'rose',    bg: 'bg-rose-600' },
-      { id: 'violet',  bg: 'bg-violet-600' },
-      { id: 'teal',    bg: 'bg-teal-600' }
-    ];
-
-
-    /**
-     * =========================================================================
-     * 2. WEB AUDIO API FEEDBACK
-     * =========================================================================
-     */
-    const SoundFX = {
-      enabled: true,
-      ctx: null,
-
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
-      },
-
-      playTone(freq, duration = 0.045, type = 'sine', gainVal = 0.12) {
-        if (!this.enabled) return;
-        try {
-          this.init();
-          if (!this.ctx) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start();
-          osc.stop(this.ctx.currentTime + duration);
-        } catch (e) {}
-      },
-
-      tap() { this.playTone(520, 0.035, 'triangle', 0.1); },
-      confirm() {
-        this.playTone(680, 0.06, 'sine', 0.14);
-        setTimeout(() => this.playTone(920, 0.08, 'sine', 0.12), 45);
-      },
-      tonPlus() {
-        this.playTone(587.33, 0.09, 'triangle', 0.15);
-        setTimeout(() => this.playTone(880, 0.14, 'triangle', 0.16), 75);
-      },
-      highTon() {
-        this.playTone(523.25, 0.09, 'triangle', 0.17);
-        setTimeout(() => this.playTone(659.25, 0.09, 'triangle', 0.17), 70);
-        setTimeout(() => this.playTone(1046.5, 0.22, 'triangle', 0.19), 140);
-      },
-      maximum180() {
-        // Druckvoller Arena-Akkord + Fanfare für das Maximum 180
-        const chord = [261.63, 329.63, 392.00, 523.25, 659.25];
-        chord.forEach(freq => this.playTone(freq, 0.45, 'sawtooth', 0.065));
-        setTimeout(() => {
-          this.playTone(523.25, 0.11, 'triangle', 0.22);
-          setTimeout(() => this.playTone(659.25, 0.11, 'triangle', 0.22), 95);
-          setTimeout(() => this.playTone(783.99, 0.13, 'triangle', 0.24), 190);
-          setTimeout(() => this.playTone(1046.50, 0.42, 'triangle', 0.26), 290);
-        }, 80);
-      },
-      bust() {
-        this.playTone(210, 0.18, 'sawtooth', 0.14);
-        setTimeout(() => this.playTone(155, 0.24, 'sawtooth', 0.14), 120);
-      },
-      win() {
-        const chord = [261.63, 392.00, 523.25];
-        chord.forEach(freq => this.playTone(freq, 0.35, 'triangle', 0.08));
-        this.playTone(523.25, 0.12, 'triangle', 0.2);
-        setTimeout(() => this.playTone(659.25, 0.12, 'triangle', 0.2), 110);
-        setTimeout(() => this.playTone(783.99, 0.14, 'triangle', 0.22), 220);
-        setTimeout(() => this.playTone(1046.5, 0.45, 'triangle', 0.25), 340);
-      }
-    };
-
-
-    /**
-     * =========================================================================
-     * 3. LEBENDIGER DART-CALLER (Web Speech API - Dynamisch & Euphorisch)
-     * =========================================================================
-     */
-    const VoiceCaller = {
-      enabled: true,
-      selectedVoice: null,
-
-      init() {
-        if (!('speechSynthesis' in window)) return;
-        const pickVoice = () => {
-          const voices = window.speechSynthesis.getVoices();
-          if (!voices || voices.length === 0) return;
-
-          const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
-          const preferredKeywords = ['conrad', 'stefan', 'markus', 'florian', 'daniel', 'google deutsch', 'katja', 'anna'];
-
-          let best = null;
-          for (const kw of preferredKeywords) {
-            best = deVoices.find(v => v.name.toLowerCase().includes(kw));
-            if (best) break;
-          }
-
-          this.selectedVoice =
-            best ||
-            deVoices.find(v => v.localService) ||
-            deVoices[0] ||
-            null;
+      defaultData() {
+        return {
+          settings: {
+            voiceEnabled: true,
+            legsToWin: 3,
+          },
+          players: [
+            {
+              id: 'p-pascal',
+              name: 'Pascal',
+              color: '#10b981',
+              avatarUrl: null,
+              totalPoints: 2450,
+              totalDarts: 120,
+              scoreCounts: { '60': 14, '45': 11, '41': 9, '85': 6, '100': 5, '26': 8 },
+            },
+            {
+              id: 'p-gast',
+              name: 'Gastspieler',
+              color: '#0ea5e9',
+              avatarUrl: null,
+              totalPoints: 1890,
+              totalDarts: 105,
+              scoreCounts: { '41': 12, '26': 10, '60': 8, '45': 7, '30': 5, '81': 3 },
+            },
+          ],
         };
-        pickVoice();
-        if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
-          window.speechSynthesis.onvoiceschanged = pickVoice;
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            const seed = this.defaultData();
+            this.save(seed);
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed.settings) parsed.settings = { voiceEnabled: true, legsToWin: 3 };
+          if (!parsed.settings.legsToWin) parsed.settings.legsToWin = 3;
+          return parsed;
+        } catch (e) {
+          return this.defaultData();
         }
       },
 
-      numberToGermanWords(n) {
-        if (n === 180) return 'Hundertachtzig';
-        if (n === 100) return 'Hundert';
-        if (n === 0) return 'Null';
-        if (n === 1) return 'Eins';
+      save(data) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+      },
+
+      getPlayers() {
+        return this.load().players;
+      },
+
+      getSettings() {
+        return this.load().settings;
+      },
+
+      updateSettings(partial) {
+        const db = this.load();
+        db.settings = { ...db.settings, ...partial };
+        this.save(db);
+        return db.settings;
+      },
+
+      addPlayer({ name, color, avatarUrl }) {
+        const db = this.load();
+        const newPlayer = {
+          id: 'p-' + Date.now(),
+          name: name.trim(),
+          color,
+          avatarUrl: avatarUrl || null,
+          totalPoints: 0,
+          totalDarts: 0,
+          scoreCounts: {},
+        };
+        db.players.push(newPlayer);
+        this.save(db);
+        return newPlayer;
+      },
+
+      deletePlayer(playerId) {
+        const db = this.load();
+        db.players = db.players.filter((p) => p.id !== playerId);
+        this.save(db);
+        return db.players;
+      },
+
+      recordScore(playerId, score, dartsUsed = 3) {
+        const db = this.load();
+        const p = db.players.find((item) => item.id === playerId);
+        if (!p) return;
+        p.totalPoints += score;
+        p.totalDarts += dartsUsed;
+        const key = String(score);
+        p.scoreCounts[key] = (p.scoreCounts[key] || 0) + 1;
+        this.save(db);
+      },
+
+      revertScore(playerId, score, dartsUsed = 3) {
+        const db = this.load();
+        const p = db.players.find((item) => item.id === playerId);
+        if (!p) return;
+        p.totalPoints = Math.max(0, p.totalPoints - score);
+        p.totalDarts = Math.max(0, p.totalDarts - dartsUsed);
+        const key = String(score);
+        if (p.scoreCounts[key]) {
+          p.scoreCounts[key] -= 1;
+          if (p.scoreCounts[key] <= 0) delete p.scoreCounts[key];
+        }
+        this.save(db);
+      },
+
+      getTopScores(playerId, count = 6) {
+        const fallbacks = [26, 41, 45, 60, 85, 100];
+        const p = this.getPlayers().find((item) => item.id === playerId);
+        if (!p || !p.scoreCounts) return fallbacks;
+
+        const sorted = Object.entries(p.scoreCounts)
+          .map(([score, freq]) => ({ score: Number(score), freq }))
+          .filter((item) => item.score > 0 && item.score <= 180)
+          .sort((a, b) => b.freq - a.freq || b.score - a.score)
+          .map((item) => item.score);
+
+        const result = [...sorted];
+        for (const fb of fallbacks) {
+          if (result.length >= count) break;
+          if (!result.includes(fb)) result.push(fb);
+        }
+        return result.slice(0, count).sort((a, b) => a - b);
+      },
+    };
+
+    /**
+     * ============================================================================
+     * 2. CHECKOUT TABLE (501 Double-Out, 2 - 170)
+     * ============================================================================
+     */
+    const CHECKOUTS = {
+      170: 'T20 T20 Bull', 167: 'T20 T19 Bull', 164: 'T20 T18 Bull', 161: 'T20 T17 Bull',
+      160: 'T20 T20 D20', 158: 'T20 T20 D19', 157: 'T20 T19 D20', 156: 'T20 T20 D18',
+      155: 'T20 T19 D19', 154: 'T20 T18 D20', 153: 'T20 T19 D18', 152: 'T20 T20 D16',
+      151: 'T20 T17 D20', 150: 'T20 T18 D18', 149: 'T20 T19 D16', 148: 'T20 T16 D20',
+      147: 'T20 T17 D18', 146: 'T20 T18 D16', 145: 'T20 T15 D20', 144: 'T20 T20 D12',
+      143: 'T20 T17 D16', 142: 'T20 T14 D20', 141: 'T20 T19 D12', 140: 'T20 T20 D10',
+      139: 'T19 T14 D20', 138: 'T20 T18 D12', 137: 'T20 T19 D10', 136: 'T20 T20 D8',
+      135: 'Bull T15 D20', 134: 'T20 T14 D16', 133: 'T20 T19 D8', 132: 'Bull Bull D16',
+      131: 'T20 T13 D16', 130: 'T20 T20 D5', 129: 'T19 T16 D12', 128: 'T18 T14 D16',
+      127: 'T20 T17 D8', 126: 'T19 T19 D6', 125: '25 T20 D20', 124: 'T20 T16 D8',
+      123: 'T19 T16 D9', 122: 'T18 T18 D7', 121: 'T20 T11 D14', 120: 'T20 20 D20',
+      119: 'T19 T12 D13', 118: 'T20 18 D20', 117: 'T20 17 D20', 116: 'T20 16 D20',
+      115: 'T20 15 D20', 114: 'T20 14 D20', 113: 'T20 13 D20', 112: 'T20 12 D20',
+      111: 'T20 19 D16', 110: 'T20 10 D20', 109: 'T20 9 D20', 108: 'T20 16 D16',
+      107: 'T19 10 D20', 106: 'T20 6 D20', 105: 'T20 13 D16', 104: 'T18 10 D20',
+      103: 'T19 6 D20', 102: 'T20 10 D16', 101: 'T20 1 D20', 100: 'T20 D20',
+      99: 'T19 10 D16', 98: 'T20 D19', 97: 'T19 D20', 96: 'T20 D18',
+      95: 'T19 D19', 94: 'T18 D20', 93: 'T19 D18', 92: 'T20 D16',
+      91: 'T17 D20', 90: 'T18 D18', 89: 'T19 D16', 88: 'T16 D20',
+      87: 'T17 D18', 86: 'T18 D16', 85: 'T15 D20', 84: 'T20 D12',
+      83: 'T17 D16', 82: 'Bull D16', 81: 'T19 D12', 80: 'T20 D10',
+      79: 'T13 D20', 78: 'T18 D12', 77: 'T19 D10', 76: 'T20 D8',
+      75: 'T17 D12', 74: 'T14 D16', 73: 'T19 D8', 72: 'T16 D12',
+      71: 'T13 D16', 70: 'T10 D20', 69: 'T19 D6', 68: 'T20 D4',
+      67: 'T17 D8', 66: 'T10 D18', 65: '25 D20', 64: 'T16 D8',
+      63: 'T13 D12', 62: 'T10 D16', 61: '25 D18', 60: '20 D20',
+      59: '19 D20', 58: '18 D20', 57: '17 D20', 56: '16 D20',
+      55: '15 D20', 54: '14 D20', 53: '13 D20', 52: '12 D20',
+      51: '19 D16', 50: 'Bull', 49: '9 D20', 48: '16 D16',
+      47: '15 D16', 46: '6 D20', 45: '13 D16', 44: '12 D16',
+      43: '11 D16', 42: '10 D16', 41: '9 D16', 40: 'D20',
+      39: '7 D16', 38: 'D19', 37: '5 D16', 36: 'D18',
+      35: '3 D16', 34: 'D17', 33: '1 D16', 32: 'D16',
+      31: '15 D8', 30: 'D15', 29: '13 D8', 28: 'D14',
+      27: '11 D8', 26: 'D13', 25: '9 D8', 24: 'D12',
+      23: '7 D8', 22: 'D11', 21: '5 D8', 20: 'D10',
+      19: '3 D8', 18: 'D9', 17: '1 D8', 16: 'D8',
+      15: '7 D4', 14: 'D7', 13: '5 D4', 12: 'D6',
+      11: '3 D4', 10: 'D5', 9: '1 D4', 8: 'D4',
+      7: '3 D2', 6: 'D3', 5: '1 D2', 4: 'D2',
+      3: '1 D1', 2: 'D1',
+    };
+
+    const BOGEY_NUMBERS = new Set([159, 162, 163, 165, 166, 168, 169]);
+    const IMPOSSIBLE_3DART_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
+
+    /**
+     * ============================================================================
+     * 3. DARTS CALLER ENGINE (Euphorisch + Arena Sound + Vorbereitung für MP3)
+     * ============================================================================
+     */
+    const CallerFX = {
+      ctx: null,
+      voices: [],
+
+      init() {
+        if ('speechSynthesis' in window) {
+          const loadVoices = () => {
+            this.voices = window.speechSynthesis.getVoices();
+          };
+          loadVoices();
+          window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+      },
+
+      getGermanVoice() {
+        if (!this.voices || !this.voices.length) {
+          this.voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+        }
+        return (
+          this.voices.find((v) => v.lang.startsWith('de') && v.name.includes('Google')) ||
+          this.voices.find((v) => v.lang.startsWith('de')) ||
+          null
+        );
+      },
+
+      speak(text, { pitch = 1.0, rate = 1.02, volume = 1.0 } = {}) {
+        if (!state.voiceEnabled) return;
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const voice = this.getGermanVoice();
+          if (voice) utter.voice = voice;
+          utter.lang = 'de-DE';
+          utter.rate = rate;
+          utter.pitch = pitch;
+          utter.volume = volume;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          // Ignore TTS errors
+        }
+      },
+
+      numberToGermanCall(n) {
+        if (n === 0) return 'Kein Score! Null Punkte!';
+        if (n === 180) return 'Einhundert... und... ACHTZIG!! MAXIMUM!!';
+        if (n === 140) return 'Einhundertvierzig! Was für eine Aufnahme!';
+        if (n === 100) return 'Einhundert! Jawoll!';
 
         const ones = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
         const teens = ['zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
         const tens = ['', '', 'zwanzig', 'dreißig', 'vierzig', 'fünfzig', 'sechzig', 'siebzig', 'achtzig', 'neunzig'];
 
         const below100 = (num) => {
-          if (num === 0) return '';
           if (num === 1) return 'eins';
           if (num < 10) return ones[num];
           if (num < 20) return teens[num - 10];
           const t = Math.floor(num / 10);
           const o = num % 10;
-          return o === 0 ? tens[t] : `${ones[o]}und${tens[t]}`;
+          if (o === 0) return tens[t];
+          return `${ones[o]}und${tens[t]}`;
         };
 
+        let word = '';
         if (n < 100) {
-          const w = below100(n);
-          return w.charAt(0).toUpperCase() + w.slice(1);
+          word = below100(n);
+        } else {
+          const rest = n % 100;
+          word = rest === 0 ? 'einhundert' : 'einhundert' + below100(rest);
         }
-        return `Hundert${below100(n - 100)}`;
+
+        const cap = word.charAt(0).toUpperCase() + word.slice(1);
+        if (n >= 140) return `${cap}!! Stark!`;
+        if (n >= 100) return `${cap}!`;
+        return `${cap}!`;
       },
 
-      speak(text, rate = 1.0, pitch = 1.0, volume = 1.0) {
-        if (!this.enabled || !('speechSynthesis' in window)) return;
+      playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
         try {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = (this.selectedVoice && this.selectedVoice.lang) ? this.selectedVoice.lang : 'de-DE';
-          if (this.selectedVoice) utterance.voice = this.selectedVoice;
-          utterance.rate = rate;
-          utterance.pitch = pitch;
-          utterance.volume = volume;
-          window.speechSynthesis.speak(utterance);
-        } catch (err) {}
+          if (!this.ctx) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
       },
 
-      announceScore(score) {
-        const numWord = this.numberToGermanWords(score);
+      callScore(score) {
+        const text = this.numberToGermanCall(score);
 
-        // 1. MAXIMUM 180: Absolut euphorisch wie im Ally Pally!
         if (score === 180) {
-          this.speak('Einhundert... und... ACHTZIG!! MAXIMUM!!', 0.95, 1.38, 1.0);
-          return;
+          this.playTone(440, 0.14, 'sawtooth', 0.08, 0);
+          this.playTone(554.37, 0.14, 'sawtooth', 0.08, 0.11);
+          this.playTone(659.25, 0.16, 'sawtooth', 0.09, 0.22);
+          this.playTone(880, 0.45, 'triangle', 0.12, 0.34);
+          this.speak(text, { pitch: 1.32, rate: 0.96, volume: 1.0 });
+        } else if (score >= 140) {
+          this.playTone(523.25, 0.12, 'triangle', 0.09, 0);
+          this.playTone(659.25, 0.12, 'triangle', 0.09, 0.1);
+          this.playTone(783.99, 0.25, 'triangle', 0.1, 0.2);
+          this.speak(text, { pitch: 1.24, rate: 1.06, volume: 1.0 });
+        } else if (score >= 100) {
+          this.playTone(523.25, 0.1, 'triangle', 0.07, 0);
+          this.playTone(659.25, 0.18, 'triangle', 0.08, 0.09);
+          this.speak(text, { pitch: 1.16, rate: 1.05, volume: 1.0 });
+        } else if (score >= 60) {
+          this.playTone(520, 0.07, 'sine', 0.05, 0);
+          this.speak(text, { pitch: 1.07, rate: 1.04, volume: 1.0 });
+        } else if (score === 0) {
+          this.playTone(220, 0.18, 'sine', 0.06, 0);
+          this.speak(text, { pitch: 0.88, rate: 0.98, volume: 1.0 });
+        } else {
+          this.playTone(460, 0.06, 'sine', 0.04, 0);
+          this.speak(text, { pitch: 1.0, rate: 1.02, volume: 1.0 });
         }
-
-        // 2. Sehr hohe Scores (140–179): Richtig begeistert und mitreißend
-        if (score >= 140) {
-          const hypes = [
-            `${numWord}! Was für eine Aufnahme!`,
-            `${numWord}! Klasse Aufnahme!`,
-            `${numWord}! Wahnsinn!`
-          ];
-          const phrase = hypes[score % hypes.length];
-          this.speak(phrase, 1.12, 1.28, 1.0);
-          return;
-        }
-
-        // 3. Hohe Scores / Ton+ (100–139): Deutlich euphorischer
-        if (score >= 100) {
-          const phrase = score === 100
-            ? 'Hundert! Jawoll!'
-            : `${numWord}! Stark!`;
-          this.speak(phrase, 1.08, 1.18, 1.0);
-          return;
-        }
-
-        // 4. Solide Scores (41–99): Energisch und klar betont
-        if (score >= 41) {
-          this.speak(`${numWord}!`, 1.03, 1.05, 1.0);
-          return;
-        }
-
-        // 5. 0 Punkte / No Score: Leicht enttäuscht / trocken-dramatisch
-        if (score === 0) {
-          this.speak('Kein Score! Null Punkte!', 0.92, 0.85, 0.95);
-          return;
-        }
-
-        // 6. Niedrige Scores (1–40): Ruhig, klassisch wie am Oche
-        this.speak(`${numWord}!`, 0.98, 0.95, 0.98);
       },
 
-      announceBust() {
-        this.speak('Überworfen! Kein Score!', 0.95, 0.82, 1.0);
+      bust() {
+        this.playTone(180, 0.18, 'sawtooth', 0.09, 0);
+        this.playTone(140, 0.28, 'sawtooth', 0.09, 0.15);
+        this.speak('Überworfen! Kein Score!', { pitch: 0.85, rate: 0.96 });
       },
 
-      announceWin(winnerName) {
-        this.speak(`Game Shot! Und das Leg geht an ${winnerName}! Fantastisch!`, 1.05, 1.32, 1.0);
-      }
+      legWin(playerName, isMatchWin = false) {
+        this.playTone(523.25, 0.12, 'triangle', 0.1, 0);
+        this.playTone(659.25, 0.12, 'triangle', 0.1, 0.11);
+        this.playTone(783.99, 0.12, 'triangle', 0.1, 0.22);
+        this.playTone(1046.5, 0.42, 'triangle', 0.12, 0.33);
+        const call = isMatchWin
+          ? `Game Shot, und das Match! ${playerName} gewinnt!`
+          : `Game Shot, und das Leg! ${playerName}!`;
+        this.speak(call, { pitch: 1.26, rate: 1.0 });
+      },
     };
 
-
     /**
-     * =========================================================================
-     * 4. DATASTORE (Kapselung von localStorage Key 'madhouse_v1' – Supabase-ready)
-     * =========================================================================
+     * ============================================================================
+     * 4. APPLICATION STATE
+     * ============================================================================
      */
-    const DataStore = {
-      STORAGE_KEY: 'madhouse_v1',
+    const initialSettings = DataStore.getSettings();
 
-      state: {
-        players: [],
-        selectedPlayerIds: ['p_marc', 'p_liam'],
-        starterIndex: 0,
-        audioEnabled: true,
-        voiceEnabled: true
-      },
-
-      init() {
-        try {
-          const raw = localStorage.getItem(this.STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.players)) {
-              this.state = { ...this.state, ...parsed };
-              SoundFX.enabled = this.state.audioEnabled !== false;
-              VoiceCaller.enabled = this.state.voiceEnabled !== false;
-              this.ensureValidSelection();
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn('Fehler beim Laden aus localStorage:', err);
-        }
-
-        // 2 Beispielspieler zum sofortigen Testen
-        this.state.players = [
-          {
-            id: 'p_marc',
-            name: 'Marc',
-            avatarColor: 'emerald',
-            avatarImage: null,
-            totalPoints: 4820,
-            totalDarts: 240,
-            scoreCounts: { '60': 18, '45': 12, '100': 9, '85': 7, '41': 6, '26': 5 }
-          },
-          {
-            id: 'p_liam',
-            name: 'Liam',
-            avatarColor: 'sky',
-            avatarImage: null,
-            totalPoints: 4310,
-            totalDarts: 234,
-            scoreCounts: { '41': 15, '60': 14, '26': 11, '81': 6, '45': 5, '140': 3 }
-          }
-        ];
-        this.state.selectedPlayerIds = ['p_marc', 'p_liam'];
-        this.state.starterIndex = 0;
-        this.state.audioEnabled = true;
-        this.state.voiceEnabled = true;
-        this.save();
-      },
-
-      save() {
-        try {
-          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
-        } catch (err) {
-          console.warn('Speichern fehlgeschlagen:', err);
-        }
-      },
-
-      getPlayers() {
-        return this.state.players;
-      },
-
-      getPlayerById(id) {
-        return this.state.players.find(p => p.id === id) || null;
-      },
-
-      ensureValidSelection() {
-        const players = this.state.players;
-        if (players.length === 0) {
-          this.state.selectedPlayerIds = [null, null];
-          return;
-        }
-        if (players.length === 1) {
-          this.state.selectedPlayerIds = [players[0].id, null];
-          return;
-        }
-
-        let [id0, id1] = this.state.selectedPlayerIds;
-        if (!players.some(p => p.id === id0)) {
-          id0 = players[0].id;
-        }
-        if (!players.some(p => p.id === id1) || id1 === id0) {
-          const alt = players.find(p => p.id !== id0);
-          id1 = alt ? alt.id : null;
-        }
-        this.state.selectedPlayerIds = [id0, id1];
-      },
-
-      addPlayer({ name, avatarColor, avatarImage }) {
-        const newPlayer = {
-          id: 'p_' + Date.now(),
-          name: name.trim(),
-          avatarColor: avatarColor || 'emerald',
-          avatarImage: avatarImage || null,
-          totalPoints: 0,
-          totalDarts: 0,
-          scoreCounts: {}
-        };
-        this.state.players.push(newPlayer);
-        this.ensureValidSelection();
-        this.save();
-        return newPlayer;
-      },
-
-      deletePlayer(playerId) {
-        this.state.players = this.state.players.filter(p => p.id !== playerId);
-        this.ensureValidSelection();
-        this.save();
-      },
-
-      recordPlayerTurn(playerId, scoredPoints, dartsUsed = 3) {
-        const player = this.getPlayerById(playerId);
-        if (!player) return;
-        player.totalPoints = (player.totalPoints || 0) + scoredPoints;
-        player.totalDarts = (player.totalDarts || 0) + dartsUsed;
-        if (!player.scoreCounts) player.scoreCounts = {};
-        const key = String(scoredPoints);
-        player.scoreCounts[key] = (player.scoreCounts[key] || 0) + 1;
-        this.save();
-      },
-
-      revertPlayerTurn(playerId, scoredPoints, dartsUsed = 3) {
-        const player = this.getPlayerById(playerId);
-        if (!player) return;
-        player.totalPoints = Math.max(0, (player.totalPoints || 0) - scoredPoints);
-        player.totalDarts = Math.max(0, (player.totalDarts || 0) - dartsUsed);
-        if (player.scoreCounts) {
-          const key = String(scoredPoints);
-          if (player.scoreCounts[key] > 1) {
-            player.scoreCounts[key] -= 1;
-          } else {
-            delete player.scoreCounts[key];
-          }
-        }
-        this.save();
-      },
-
-      getTopScoresForPlayer(playerId) {
-        const player = this.getPlayerById(playerId);
-        const counts = (player && player.scoreCounts) ? player.scoreCounts : {};
-
-        const sorted = Object.entries(counts)
-          .map(([scoreStr, count]) => ({ score: Number(scoreStr), count }))
-          .filter(item => item.count > 0 && item.score >= 0 && item.score <= 180)
-          .sort((a, b) => b.count - a.count || b.score - a.score)
-          .map(item => item.score);
-
-        const result = [...sorted.slice(0, 6)];
-        for (const fallback of DEFAULT_QUICK_SCORES) {
-          if (result.length >= 6) break;
-          if (!result.includes(fallback)) {
-            result.push(fallback);
-          }
-        }
-        return result;
-      },
-
-      getOverallAverage(player) {
-        if (!player || !player.totalDarts) return '0.0';
-        return ((player.totalPoints / player.totalDarts) * 3).toFixed(1);
-      }
-    };
-
-
-    /**
-     * =========================================================================
-     * 5. AKTIVES MATCH & SPIELZUSTAND (501 Double Out)
-     * =========================================================================
-     */
-    const MatchEngine = {
-      active: false,
-      legNumber: 1,
-      legWins: [0, 0],
-      starterIndex: 0,
-      currentTurnIndex: 0,
+    const state = {
+      players: DataStore.getPlayers(),
+      legsToWin: initialSettings.legsToWin || 3,
+      selectedP1Id: null,
+      selectedP2Id: null,
+      matchStarterIndex: 0, // Wer Leg 1 anwirft (0 = P1, 1 = P2)
+      legStarterIndex: 0,   // Wer das aktuelle Leg anwirft
+      voiceEnabled: initialSettings.voiceEnabled,
+      pendingDeleteId: null,
+      match: null,
       inputBuffer: '',
-      history: [],
-
-      legPlayers: [
-        { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 },
-        { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 }
-      ],
-
-      startNewMatch() {
-        this.active = true;
-        this.legNumber = 1;
-        this.legWins = [0, 0];
-        this.starterIndex = DataStore.state.starterIndex;
-        this.resetCurrentLeg(true);
-      },
-
-      resetCurrentLeg(keepStarter = false) {
-        if (!keepStarter) {
-          this.starterIndex = this.starterIndex === 0 ? 1 : 0;
-        }
-        this.currentTurnIndex = this.starterIndex;
-        this.inputBuffer = '';
-        this.history = [];
-        this.legPlayers = [
-          { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 },
-          { remaining: 501, pointsScored: 0, dartsThrown: 0, lastScore: null, highestScore: 0 }
-        ];
-      },
-
-      startNextLeg() {
-        this.legNumber += 1;
-        this.resetCurrentLeg(false);
-      },
-
-      isValid3DartScore(score) {
-        if (Number.isNaN(score) || score < 0 || score > 180) return false;
-        if (IMPOSSIBLE_3_DART_SCORES.has(score)) return false;
-        return true;
-      },
-
-      submitScore(rawScore) {
-        const score = Number(rawScore);
-        if (!this.isValid3DartScore(score)) {
-          return { status: 'invalid', message: 'Unmöglicher 3-Dart-Score!' };
-        }
-
-        const idx = this.currentTurnIndex;
-        const pState = this.legPlayers[idx];
-        const playerProfile = DataStore.getPlayerById(DataStore.state.selectedPlayerIds[idx]);
-        const newRemaining = pState.remaining - score;
-
-        const snapshot = {
-          turnIndex: idx,
-          playerId: playerProfile.id,
-          prevLegPlayer: { ...pState },
-          recordedScore: null,
-          wasBust: false
-        };
-
-        const isImpossibleZeroFinish = (newRemaining === 0 && BOGEY_FINISHES.has(pState.remaining));
-        if (newRemaining < 0 || newRemaining === 1 || isImpossibleZeroFinish) {
-          snapshot.wasBust = true;
-          this.history.push(snapshot);
-
-          pState.dartsThrown += 3;
-          pState.lastScore = 'BUST';
-          this.inputBuffer = '';
-          this.currentTurnIndex = idx === 0 ? 1 : 0;
-
-          let reason = 'Unter 0 Punkte geworfen';
-          if (newRemaining === 1) reason = 'Rest 1 – kein Double-Out möglich';
-          if (isImpossibleZeroFinish) reason = `${pState.remaining} ist kein gültiges Double-Out`;
-
-          return { status: 'bust', reason };
-        }
-
-        snapshot.recordedScore = score;
-        this.history.push(snapshot);
-
-        pState.remaining = newRemaining;
-        pState.pointsScored += score;
-        pState.dartsThrown += 3;
-        pState.lastScore = score;
-        if (score > pState.highestScore) {
-          pState.highestScore = score;
-        }
-
-        DataStore.recordPlayerTurn(playerProfile.id, score, 3);
-        this.inputBuffer = '';
-
-        if (newRemaining === 0) {
-          this.legWins[idx] += 1;
-          return {
-            status: 'win',
-            winnerIndex: idx,
-            winnerName: playerProfile.name
-          };
-        }
-
-        this.currentTurnIndex = idx === 0 ? 1 : 0;
-        return { status: 'ok', score };
-      },
-
-      undo() {
-        if (this.history.length === 0) return false;
-        const lastAction = this.history.pop();
-        const idx = lastAction.turnIndex;
-
-        this.legPlayers[idx] = { ...lastAction.prevLegPlayer };
-        this.currentTurnIndex = idx;
-        this.inputBuffer = '';
-
-        if (!lastAction.wasBust && lastAction.recordedScore !== null) {
-          DataStore.revertPlayerTurn(lastAction.playerId, lastAction.recordedScore, 3);
-        }
-        return true;
-      }
+      newPlayerColor: '#10b981',
+      newPlayerAvatarDataUrl: null,
     };
 
-
     /**
-     * =========================================================================
-     * 6. UI RENDERING & INTERAKTIONEN
-     * =========================================================================
+     * ============================================================================
+     * 5. HELPER FUNCTIONS
+     * ============================================================================
      */
-    const UI = {
-      selectedNewAvatarColor: 'emerald',
-      uploadedPhotoDataUrl: null,
-      confirmCallback: null,
-      confirmBtnColorClass: 'bg-rose-600 hover:bg-rose-500 text-white',
-
-      init() {
-        DataStore.init();
-        VoiceCaller.init();
-        this.bindEvents();
-        this.renderSetupScreen();
-        this.updateAudioIcons();
-        this.updateVoiceButtons();
-      },
-
-      renderAvatarHTML(player, textSizeClass = 'text-lg') {
-        if (player && player.avatarImage) {
-          return `<img src="${player.avatarImage}" alt="${this.escapeHTML(player.name)}" class="w-full h-full object-cover" />`;
-        }
-        const colorObj = AVATAR_COLORS.find(c => c.id === (player && player.avatarColor)) || AVATAR_COLORS[0];
-        const initials = (player && player.name)
-          ? player.name.trim().slice(0, 2).toUpperCase()
-          : '??';
-        return `<div class="w-full h-full ${colorObj.bg} flex items-center justify-center font-black text-white ${textSizeClass}">${this.escapeHTML(initials)}</div>`;
-      },
-
-      escapeHTML(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      },
-
-      /**
-       * -----------------------------------------------------------------------
-       * SETUP SCREEN RENDERN
-       * -----------------------------------------------------------------------
-       */
-      renderSetupScreen() {
-        const players = DataStore.getPlayers();
-        DataStore.ensureValidSelection();
-        const [p1Id, p2Id] = DataStore.state.selectedPlayerIds;
-        const p1 = p1Id ? DataStore.getPlayerById(p1Id) : null;
-        const p2 = p2Id ? DataStore.getPlayerById(p2Id) : null;
-
-        // Anwurf-Badges
-        const badge0 = document.getElementById('starter-badge-0');
-        const badge1 = document.getElementById('starter-badge-1');
-        if (DataStore.state.starterIndex === 0) {
-          badge0.classList.remove('hidden');
-          badge1.classList.add('hidden');
-        } else {
-          badge0.classList.add('hidden');
-          badge1.classList.remove('hidden');
-        }
-
-        // Ausgewählte Spieler-Vorschaukarten
-        document.getElementById('selected-p1-card').innerHTML = this.buildSelectedPlayerSummaryHTML(p1, 'emerald', 1);
-        document.getElementById('selected-p2-card').innerHTML = this.buildSelectedPlayerSummaryHTML(p2, 'sky', 2);
-
-        // Start-Button Status
-        const startBtn = document.getElementById('btn-start-match');
-        const footerStatus = document.getElementById('setup-footer-status');
-        if (players.length < 2 || !p1 || !p2) {
-          startBtn.disabled = true;
-          footerStatus.innerHTML = `
-            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span class="text-amber-300 font-semibold">Bitte lege mindestens 2 Spielerprofile an, um 501 zu starten.</span>
-          `;
-        } else {
-          startBtn.disabled = false;
-          footerStatus.innerHTML = `
-            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            <span>Modus: <strong class="text-slate-200">501 Double-Out Tablet Arena</strong> • MadHouse Caller & Lokaler Speicher bereit</span>
-          `;
-        }
-
-        // Auswahllisten für Slot 1 und Slot 2 rendern
-        const list1 = document.getElementById('p1-profile-list');
-        const list2 = document.getElementById('p2-profile-list');
-        list1.innerHTML = '';
-        list2.innerHTML = '';
-
-        if (players.length === 0) {
-          const emptyHint = `<div class="text-center py-6 px-3 rounded-xl border border-dashed border-arena-700 text-slate-400 text-xs">Noch keine Spieler vorhanden. Tippe oben auf <strong class="text-emerald-400">+ Neuer Spieler</strong>.</div>`;
-          list1.innerHTML = emptyHint;
-          list2.innerHTML = emptyHint;
-          return;
-        }
-
-        players.forEach(player => {
-          const isSelected1 = p1 && player.id === p1.id;
-          const isTakenBy2 = p2 && player.id === p2.id;
-          list1.appendChild(this.buildProfileSelectRow(player, 0, isSelected1, isTakenBy2));
-
-          const isSelected2 = p2 && player.id === p2.id;
-          const isTakenBy1 = p1 && player.id === p1.id;
-          list2.appendChild(this.buildProfileSelectRow(player, 1, isSelected2, isTakenBy1));
-        });
-      },
-
-      buildSelectedPlayerSummaryHTML(player, accent, slotNumber) {
-        if (!player) {
-          return `
-            <div class="flex items-center gap-3 py-1.5 px-1">
-              <div class="w-12 h-12 rounded-2xl bg-arena-900 border border-dashed border-arena-700 flex items-center justify-center text-slate-500 font-black">?</div>
-              <div>
-                <h3 class="font-bold text-sm text-slate-300">Spieler ${slotNumber} fehlt</h3>
-                <p class="text-xs text-slate-500">Bitte oben „+ Neuer Spieler“ anlegen</p>
-              </div>
-            </div>
-          `;
-        }
-
-        const avg = DataStore.getOverallAverage(player);
-        const top3Scores = DataStore.getTopScoresForPlayer(player.id).slice(0, 3);
-        const accentText = accent === 'emerald' ? 'text-emerald-400' : 'text-sky-400';
-
-        return `
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 md:w-14 md:h-14 rounded-2xl overflow-hidden shrink-0 border border-white/15 shadow-md">
-              ${this.renderAvatarHTML(player, 'text-lg')}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-black text-base md:text-lg text-white truncate">${this.escapeHTML(player.name)}</h3>
-                <span class="font-mono font-extrabold text-sm ${accentText} shrink-0">Ø ${avg}</span>
-              </div>
-              <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                <span class="text-[11px] text-slate-400 font-semibold">Top 3:</span>
-                ${top3Scores.map(s => `<span class="px-2 py-0.5 rounded-md bg-arena-900 border border-arena-700 font-mono font-bold text-xs text-slate-200">${s}</span>`).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      /**
-       * Erzeugt eine Spielerkarte in der Auswahlliste inklusive Top-3-Scores
-       * und einem gut sichtbaren roten Papierkorb-Löschbutton (`btn-delete-player`)
-       */
-      buildProfileSelectRow(player, slotIndex, isSelected, isTakenByOther) {
-        const row = document.createElement('div');
-        const avg = DataStore.getOverallAverage(player);
-        const top3 = DataStore.getTopScoresForPlayer(player.id).slice(0, 3);
-
-        let borderClass = 'border-arena-700/80 bg-arena-850/80 hover:bg-arena-800';
-        if (isSelected) {
-          borderClass = slotIndex === 0
-            ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/50'
-            : 'border-sky-500 bg-sky-500/15 ring-1 ring-sky-500/50';
-        } else if (isTakenByOther) {
-          borderClass = 'border-arena-800 bg-arena-950/60 opacity-70';
-        }
-
-        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border transition ${borderClass}`;
-
-        // Linker Bereich: Spieler auswählen
-        const selectBtn = document.createElement('button');
-        selectBtn.type = 'button';
-        selectBtn.className = 'flex items-center gap-3 flex-1 min-w-0 text-left';
-        selectBtn.innerHTML = `
-          <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/10">
-            ${this.renderAvatarHTML(player, 'text-sm')}
-          </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm md:text-base text-white truncate">${this.escapeHTML(player.name)}</span>
-              <span class="text-xs font-mono font-bold text-slate-300 shrink-0">Ø ${avg}</span>
-            </div>
-            <div class="flex items-center gap-1 mt-1">
-              <span class="text-[10px] text-slate-400">Top:</span>
-              ${top3.map(s => `<span class="px-1.5 py-0.2 rounded bg-arena-900/90 border border-arena-700/80 font-mono text-[11px] font-bold text-slate-300">${s}</span>`).join('')}
-              ${isTakenByOther ? '<span class="ml-1 text-[10px] font-bold text-amber-400">• Gegner</span>' : ''}
-            </div>
-          </div>
-        `;
-
-        selectBtn.addEventListener('click', () => {
-          SoundFX.tap();
-          const currentIds = [...DataStore.state.selectedPlayerIds];
-          const otherSlot = slotIndex === 0 ? 1 : 0;
-
-          if (currentIds[otherSlot] === player.id) {
-            currentIds[otherSlot] = currentIds[slotIndex];
-          }
-          currentIds[slotIndex] = player.id;
-          DataStore.state.selectedPlayerIds = currentIds;
-          DataStore.save();
-          this.renderSetupScreen();
-        });
-
-        // Rechter Bereich: Gut sichtbarer roter Papierkorb-Löschbutton (`btn-delete-player`)
-        const deleteBtn = document.createElement('button');
-        deleteBtn.type = 'button';
-        deleteBtn.title = `${player.name} löschen`;
-        deleteBtn.setAttribute('aria-label', `${player.name} löschen`);
-        deleteBtn.className = 'btn-delete-player w-10 h-10 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 hover:text-rose-300 border border-rose-500/40 flex items-center justify-center transition shrink-0 shadow-sm';
-        deleteBtn.innerHTML = `
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-          </svg>
-        `;
-
-        deleteBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          SoundFX.tap();
-          this.openConfirmModal(
-            'Spieler wirklich löschen?',
-            `Das Profil „${player.name}“ inklusive aller gespeicherten Top-Scores und Statistiken wird dauerhaft entfernt.`,
-            'Löschen',
-            'bg-rose-600 hover:bg-rose-500 text-white',
-            () => {
-              DataStore.deletePlayer(player.id);
-              this.renderSetupScreen();
-            }
-          );
-        });
-
-        row.appendChild(selectBtn);
-        row.appendChild(deleteBtn);
-        return row;
-      },
-
-      /**
-       * -----------------------------------------------------------------------
-       * GAME SCREEN RENDERN
-       * -----------------------------------------------------------------------
-       */
-      showGameScreen() {
-        document.getElementById('setup-screen').classList.add('hidden');
-        const gameScreen = document.getElementById('game-screen');
-        gameScreen.classList.remove('hidden');
-        gameScreen.classList.add('flex');
-        this.renderGameScreen();
-      },
-
-      showSetupScreen() {
-        const gameScreen = document.getElementById('game-screen');
-        gameScreen.classList.add('hidden');
-        gameScreen.classList.remove('flex');
-        document.getElementById('setup-screen').classList.remove('hidden');
-        this.renderSetupScreen();
-      },
-
-      renderGameScreen() {
-        const [p0Id, p1Id] = DataStore.state.selectedPlayerIds;
-        const profiles = [DataStore.getPlayerById(p0Id), DataStore.getPlayerById(p1Id)];
-        const activeIdx = MatchEngine.currentTurnIndex;
-
-        document.getElementById('game-leg-label').textContent = `Leg ${MatchEngine.legNumber}`;
-        document.getElementById('leg-score-p1').textContent = MatchEngine.legWins[0];
-        document.getElementById('leg-score-p2').textContent = MatchEngine.legWins[1];
-        document.getElementById('btn-undo').disabled = MatchEngine.history.length === 0;
-
-        [0, 1].forEach(idx => {
-          const profile = profiles[idx];
-          const legState = MatchEngine.legPlayers[idx];
-          const isTurn = (idx === activeIdx);
-
-          const card = document.getElementById(`card-player-${idx}`);
-          const badge = document.getElementById(`game-p${idx}-turn-badge`);
-          const starterEl = document.getElementById(`game-p${idx}-starter`);
-          const remainingEl = document.getElementById(`game-p${idx}-remaining`);
-          const checkoutBox = document.getElementById(`game-p${idx}-checkout-box`);
-          const checkoutEl = document.getElementById(`game-p${idx}-checkout`);
-
-          document.getElementById(`game-p${idx}-avatar`).innerHTML = this.renderAvatarHTML(profile, 'text-lg');
-          document.getElementById(`game-p${idx}-name`).textContent = profile.name;
-
-          if (MatchEngine.starterIndex === idx) {
-            starterEl.classList.remove('hidden');
-          } else {
-            starterEl.classList.add('hidden');
-          }
-
-          if (isTurn) {
-            card.className = 'relative flex flex-col justify-between bg-arena-900 border-2 border-emerald-400 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden active-player-card';
-            badge.className = 'text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1';
-            badge.innerHTML = '<span>▶</span> Am Wurf';
-            remainingEl.classList.remove('text-slate-300');
-            remainingEl.classList.add('text-white');
-          } else {
-            card.className = 'relative flex flex-col justify-between bg-arena-900/65 border-2 border-arena-800 rounded-3xl p-4 md:p-5 transition-all duration-200 overflow-hidden opacity-85';
-            badge.className = 'text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1';
-            badge.textContent = 'Wartet';
-            remainingEl.classList.remove('text-white');
-            remainingEl.classList.add('text-slate-300');
-          }
-
-          remainingEl.textContent = legState.remaining;
-
-          const rem = legState.remaining;
-          if (rem <= 170 && rem >= 2) {
-            if (CHECKOUT_TABLE[rem]) {
-              checkoutEl.textContent = CHECKOUT_TABLE[rem];
-              checkoutEl.className = 'font-mono font-extrabold text-sm md:text-base text-emerald-400';
-              checkoutBox.className = 'mt-3 w-full max-w-xs bg-emerald-950/40 border border-emerald-500/40 rounded-2xl px-3.5 py-2 text-center';
-            } else {
-              checkoutEl.textContent = 'Kein Finish (Bogey)';
-              checkoutEl.className = 'font-mono font-bold text-xs md:text-sm text-amber-400';
-              checkoutBox.className = 'mt-3 w-full max-w-xs bg-amber-950/30 border border-amber-500/35 rounded-2xl px-3.5 py-2 text-center';
-            }
-          } else {
-            checkoutEl.textContent = rem > 170 ? 'Punkte abbauen' : '—';
-            checkoutEl.className = 'font-mono font-semibold text-xs md:text-sm text-slate-500';
-            checkoutBox.className = 'mt-3 w-full max-w-xs bg-arena-950/80 border border-arena-800 rounded-2xl px-3.5 py-2 text-center';
-          }
-
-          const legAvg = legState.dartsThrown > 0
-            ? ((legState.pointsScored / legState.dartsThrown) * 3).toFixed(1)
-            : '0.0';
-          document.getElementById(`game-p${idx}-avg`).textContent = legAvg;
-          document.getElementById(`game-p${idx}-darts`).textContent = legState.dartsThrown;
-          document.getElementById(`game-p${idx}-last`).textContent = legState.lastScore !== null ? legState.lastScore : '—';
-        });
-
-        // Persönliche Top-Scores des aktuell aktiven Spielers rendern
-        const activeProfile = profiles[activeIdx];
-        const activeRemaining = MatchEngine.legPlayers[activeIdx].remaining;
-        document.getElementById('quick-scores-player-name').textContent = activeProfile.name;
-
-        const topScores = DataStore.getTopScoresForPlayer(activeProfile.id);
-        const quickGrid = document.getElementById('quick-scores-grid');
-        quickGrid.innerHTML = '';
-
-        topScores.forEach(score => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-
-          const wouldBust = (activeRemaining - score < 0) || (activeRemaining - score === 1) ||
-                            (activeRemaining - score === 0 && BOGEY_FINISHES.has(activeRemaining));
-          const isCheckout = (activeRemaining - score === 0 && !BOGEY_FINISHES.has(activeRemaining));
-
-          let btnStyle = 'bg-arena-850 hover:bg-arena-700 border-arena-700 text-white';
-          if (isCheckout) {
-            btnStyle = 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400 text-emerald-300';
-          } else if (wouldBust) {
-            btnStyle = 'bg-arena-950/60 border-arena-800/80 text-slate-500';
-          }
-
-          btn.className = `py-2.5 md:py-3 px-2 rounded-xl border font-mono font-extrabold text-xl md:text-2xl shadow transition flex flex-col items-center justify-center ${btnStyle}`;
-          btn.innerHTML = `
-            <span>${score}</span>
-            ${isCheckout ? '<span class="text-[9px] font-sans font-black uppercase tracking-wider text-emerald-400 -mt-1">Finish</span>' : ''}
-          `;
-
-          btn.addEventListener('click', () => {
-            this.handleScoreSubmission(score);
-          });
-
-          quickGrid.appendChild(btn);
-        });
-
-        this.updateInputDisplay();
-      },
-
-      updateInputDisplay() {
-        const displayEl = document.getElementById('input-value-display');
-        const hintEl = document.getElementById('input-validation-hint');
-        const boxEl = document.getElementById('input-display-box');
-
-        if (!MatchEngine.inputBuffer) {
-          displayEl.textContent = '0';
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-slate-500 tracking-wider text-right shrink-0';
-          hintEl.textContent = 'Wert eingeben oder Top-Score wählen';
-          hintEl.className = 'text-xs font-semibold text-slate-500 truncate';
-          boxEl.className = 'flex-1 bg-arena-950 border-2 border-arena-700 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
-          return;
-        }
-
-        const val = Number(MatchEngine.inputBuffer);
-        displayEl.textContent = MatchEngine.inputBuffer;
-
-        if (!MatchEngine.isValid3DartScore(val)) {
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-rose-400 tracking-wider text-right shrink-0';
-          hintEl.textContent = val > 180 ? 'Maximal 180 Punkte!' : `${val} ist unmöglich`;
-          hintEl.className = 'text-xs font-bold text-rose-400 truncate';
-          boxEl.className = 'flex-1 bg-rose-950/30 border-2 border-rose-500/70 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
-        } else {
-          const activeRem = MatchEngine.legPlayers[MatchEngine.currentTurnIndex].remaining;
-          const after = activeRem - val;
-
-          displayEl.className = 'font-mono font-black text-3xl md:text-4xl text-white tracking-wider text-right shrink-0';
-          boxEl.className = 'flex-1 bg-arena-950 border-2 border-emerald-500/60 rounded-xl px-3.5 py-2 flex items-center justify-between min-w-0';
-
-          if (after === 0 && !BOGEY_FINISHES.has(activeRem)) {
-            hintEl.textContent = '🎯 CHECKOUT! Mit OK bestätigen';
-            hintEl.className = 'text-xs font-extrabold text-emerald-400 truncate';
-          } else if (after < 0 || after === 1 || (after === 0 && BOGEY_FINISHES.has(activeRem))) {
-            hintEl.textContent = '⚠️ Achtung: Führt zu BUST';
-            hintEl.className = 'text-xs font-bold text-amber-400 truncate';
-          } else {
-            hintEl.textContent = `Neuer Rest: ${after}`;
-            hintEl.className = 'text-xs font-semibold text-slate-300 truncate';
-          }
-        }
-      },
-
-      handleScoreSubmission(score) {
-        const result = MatchEngine.submitScore(score);
-
-        if (result.status === 'invalid') {
-          SoundFX.bust();
-          const boxEl = document.getElementById('input-display-box');
-          boxEl.classList.remove('animate-shake');
-          void boxEl.offsetWidth;
-          boxEl.classList.add('animate-shake');
-          return;
-        }
-
-        if (result.status === 'bust') {
-          SoundFX.bust();
-          VoiceCaller.announceBust();
-          this.showBustOverlay(result.reason);
-          this.renderGameScreen();
-          return;
-        }
-
-        if (result.status === 'win') {
-          SoundFX.win();
-          VoiceCaller.announceWin(result.winnerName);
-          this.renderGameScreen();
-          this.showWinModal(result.winnerIndex, result.winnerName);
-          return;
-        }
-
-        if (result.score === 180) {
-          SoundFX.maximum180();
-        } else if (result.score >= 140) {
-          SoundFX.highTon();
-        } else if (result.score >= 100) {
-          SoundFX.tonPlus();
-        } else {
-          SoundFX.confirm();
-        }
-
-        VoiceCaller.announceScore(result.score);
-        this.renderGameScreen();
-      },
-
-      showBustOverlay(reason) {
-        const overlay = document.getElementById('bust-overlay');
-        document.getElementById('bust-reason-text').textContent = reason;
-        overlay.classList.remove('hidden');
-        clearTimeout(this._bustTimer);
-        this._bustTimer = setTimeout(() => {
-          overlay.classList.add('hidden');
-        }, 1250);
-      },
-
-      showWinModal(winnerIndex, winnerName) {
-        const [p0Id, p1Id] = DataStore.state.selectedPlayerIds;
-        const p0Profile = DataStore.getPlayerById(p0Id);
-        const p1Profile = DataStore.getPlayerById(p1Id);
-        const p0Leg = MatchEngine.legPlayers[0];
-        const p1Leg = MatchEngine.legPlayers[1];
-
-        document.getElementById('win-player-name').textContent = `${winnerName} gewinnt Leg ${MatchEngine.legNumber}!`;
-        document.getElementById('win-leg-score-line').textContent = `Aktueller Leg-Stand: ${MatchEngine.legWins[0]} : ${MatchEngine.legWins[1]}`;
-
-        document.getElementById('win-stat-p0-name').textContent = p0Profile.name;
-        document.getElementById('win-stat-p0-avg').textContent = p0Leg.dartsThrown > 0 ? ((p0Leg.pointsScored / p0Leg.dartsThrown) * 3).toFixed(1) : '0.0';
-        document.getElementById('win-stat-p0-darts').textContent = p0Leg.dartsThrown;
-        document.getElementById('win-stat-p0-high').textContent = p0Leg.highestScore;
-
-        document.getElementById('win-stat-p1-name').textContent = p1Profile.name;
-        document.getElementById('win-stat-p1-avg').textContent = p1Leg.dartsThrown > 0 ? ((p1Leg.pointsScored / p1Leg.dartsThrown) * 3).toFixed(1) : '0.0';
-        document.getElementById('win-stat-p1-darts').textContent = p1Leg.dartsThrown;
-        document.getElementById('win-stat-p1-high').textContent = p1Leg.highestScore;
-
-        document.getElementById('leg-win-modal').classList.remove('hidden');
-      },
-
-      /**
-       * -----------------------------------------------------------------------
-       * NEUER SPIELER MODAL & 160x160px CANVAS KOMPRIMIERUNG
-       * -----------------------------------------------------------------------
-       */
-      openNewPlayerModal() {
-        this.selectedNewAvatarColor = AVATAR_COLORS[0].id;
-        this.uploadedPhotoDataUrl = null;
-        document.getElementById('input-player-name').value = '';
-        document.getElementById('input-player-photo').value = '';
-        document.getElementById('btn-clear-photo').classList.add('hidden');
-        this.renderColorPicker();
-        this.updateNewPlayerPreview();
-        document.getElementById('new-player-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('input-player-name').focus(), 80);
-      },
-
-      closeNewPlayerModal() {
-        document.getElementById('new-player-modal').classList.add('hidden');
-      },
-
-      renderColorPicker() {
-        const container = document.getElementById('avatar-color-picker');
-        container.innerHTML = '';
-        AVATAR_COLORS.forEach(c => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const isSelected = c.id === this.selectedNewAvatarColor;
-          btn.className = `h-10 rounded-xl ${c.bg} border-2 transition ${isSelected ? 'border-white scale-105 shadow-lg' : 'border-transparent opacity-70 hover:opacity-100'}`;
-          btn.addEventListener('click', () => {
-            SoundFX.tap();
-            this.selectedNewAvatarColor = c.id;
-            this.renderColorPicker();
-            this.updateNewPlayerPreview();
-          });
-          container.appendChild(btn);
-        });
-      },
-
-      updateNewPlayerPreview() {
-        const preview = document.getElementById('new-player-avatar-preview');
-        const nameVal = document.getElementById('input-player-name').value.trim();
-        const mockPlayer = {
-          name: nameVal || '?',
-          avatarColor: this.selectedNewAvatarColor,
-          avatarImage: this.uploadedPhotoDataUrl
-        };
-        preview.innerHTML = this.renderAvatarHTML(mockPlayer, 'text-lg');
-      },
-
-      handlePhotoUpload(file) {
-        if (!file) return;
+    function getInitials(name) {
+      return (name || '?')
+        .split(' ')
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+    }
+
+    function renderAvatarContent(container, player) {
+      if (!player) return;
+      if (player.avatarUrl) {
+        container.innerHTML = `<img src="${player.avatarUrl}" alt="${player.name}" class="w-full h-full object-cover" />`;
+        container.style.backgroundColor = 'transparent';
+      } else {
+        container.textContent = getInitials(player.name);
+        container.style.backgroundColor = player.color || '#10b981';
+        container.style.color = '#090d16';
+      }
+    }
+
+    function getCheckoutSuggestion(score) {
+      if (score < 2 || score > 170) return null;
+      if (BOGEY_NUMBERS.has(score)) return 'Kein Finish (Bogey)';
+      return CHECKOUTS[score] || null;
+    }
+
+    function compressImageToDataUrl(file, maxSize = 160) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
           img.onload = () => {
-            const size = 160;
             const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
+            canvas.width = maxSize;
+            canvas.height = maxSize;
             const ctx = canvas.getContext('2d');
-
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-            this.uploadedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-            document.getElementById('btn-clear-photo').classList.remove('hidden');
-            this.updateNewPlayerPreview();
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxSize, maxSize);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
-      },
+      });
+    }
 
-      openConfirmModal(title, text, okLabel, okBtnClasses, onConfirm) {
-        document.getElementById('confirm-modal-title').textContent = title;
-        document.getElementById('confirm-modal-text').textContent = text;
-        const okBtn = document.getElementById('btn-confirm-ok');
-        okBtn.textContent = okLabel || 'Bestätigen';
-        okBtn.className = `flex-1 py-3 rounded-xl font-black transition ${okBtnClasses || 'bg-rose-600 hover:bg-rose-500 text-white'}`;
-        this.confirmCallback = onConfirm;
-        document.getElementById('confirm-modal').classList.remove('hidden');
-      },
+    function updateVoiceButtonsUI() {
+      const text = state.voiceEnabled ? 'Caller: AN' : 'Caller: AUS';
+      document.getElementById('voice-label-start').textContent = text;
+      document.getElementById('voice-label-setup').textContent = text;
 
-      closeConfirmModal() {
-        document.getElementById('confirm-modal').classList.add('hidden');
-        this.confirmCallback = null;
-      },
+      const startIcon = document.getElementById('voice-icon-start');
+      const setupIcon = document.getElementById('voice-icon-setup');
+      const gameBtn = document.getElementById('btn-toggle-voice-game');
 
-      updateAudioIcons() {
-        const onIcon = document.getElementById('icon-audio-on');
-        const offIcon = document.getElementById('icon-audio-off');
-        if (SoundFX.enabled) {
-          onIcon.classList.remove('hidden');
-          offIcon.classList.add('hidden');
-        } else {
-          onIcon.classList.add('hidden');
-          offIcon.classList.remove('hidden');
-        }
-      },
-
-      updateVoiceButtons() {
-        const isOn = VoiceCaller.enabled;
-        const setupDot = document.getElementById('setup-voice-dot');
-        const setupLabel = document.getElementById('setup-voice-label');
-        const gameDot = document.getElementById('game-voice-dot');
-        const gameLabel = document.getElementById('game-voice-label');
-
-        if (isOn) {
-          setupDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-          setupLabel.textContent = 'Caller: AN';
-          gameDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-          gameLabel.textContent = 'Caller: AN';
-        } else {
-          setupDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-          setupLabel.textContent = 'Caller: AUS';
-          gameDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-          gameLabel.textContent = 'Caller: AUS';
-        }
-      },
-
-      toggleVoiceCaller() {
-        VoiceCaller.enabled = !VoiceCaller.enabled;
-        DataStore.state.voiceEnabled = VoiceCaller.enabled;
-        DataStore.save();
-        this.updateVoiceButtons();
-        if (VoiceCaller.enabled) {
-          VoiceCaller.speak('Willkommen im MadHouse! Caller ist bereit!', 1.04, 1.15, 1.0);
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-      },
-
-      /**
-       * -----------------------------------------------------------------------
-       * EVENT-LISTENER VERKNÜPFEN
-       * -----------------------------------------------------------------------
-       */
-      bindEvents() {
-        document.getElementById('btn-swap-starter').addEventListener('click', () => {
-          SoundFX.tap();
-          DataStore.state.starterIndex = DataStore.state.starterIndex === 0 ? 1 : 0;
-          DataStore.save();
-          this.renderSetupScreen();
-        });
-
-        document.getElementById('btn-start-match').addEventListener('click', () => {
-          if (DataStore.getPlayers().length < 2) return;
-          SoundFX.confirm();
-          MatchEngine.startNewMatch();
-          this.showGameScreen();
-          const starterId = DataStore.state.selectedPlayerIds[MatchEngine.starterIndex];
-          const starterPlayer = DataStore.getPlayerById(starterId);
-          if (starterPlayer) {
-            VoiceCaller.speak(`Game on! ${starterPlayer.name} beginnt!`, 1.05, 1.14, 1.0);
-          }
-        });
-
-        document.getElementById('btn-setup-toggle-voice').addEventListener('click', () => this.toggleVoiceCaller());
-        document.getElementById('btn-toggle-voice').addEventListener('click', () => this.toggleVoiceCaller());
-
-        document.getElementById('btn-open-new-player').addEventListener('click', () => {
-          SoundFX.tap();
-          this.openNewPlayerModal();
-        });
-        document.getElementById('btn-close-new-player').addEventListener('click', () => this.closeNewPlayerModal());
-        document.getElementById('btn-cancel-new-player').addEventListener('click', () => this.closeNewPlayerModal());
-
-        document.getElementById('input-player-name').addEventListener('input', () => this.updateNewPlayerPreview());
-
-        document.getElementById('input-player-photo').addEventListener('change', (e) => {
-          if (e.target.files && e.target.files[0]) {
-            this.handlePhotoUpload(e.target.files[0]);
-          }
-        });
-
-        document.getElementById('btn-clear-photo').addEventListener('click', () => {
-          this.uploadedPhotoDataUrl = null;
-          document.getElementById('input-player-photo').value = '';
-          document.getElementById('btn-clear-photo').classList.add('hidden');
-          this.updateNewPlayerPreview();
-        });
-
-        document.getElementById('form-new-player').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const name = document.getElementById('input-player-name').value.trim();
-          if (!name) return;
-
-          const created = DataStore.addPlayer({
-            name,
-            avatarColor: this.selectedNewAvatarColor,
-            avatarImage: this.uploadedPhotoDataUrl
-          });
-
-          const [slot0, slot1] = DataStore.state.selectedPlayerIds;
-          if (!slot0) {
-            DataStore.state.selectedPlayerIds[0] = created.id;
-          } else if (!slot1 || slot1 === slot0) {
-            DataStore.state.selectedPlayerIds[1] = created.id;
-          } else {
-            DataStore.state.selectedPlayerIds[1] = created.id;
-          }
-          DataStore.ensureValidSelection();
-          DataStore.save();
-
-          SoundFX.confirm();
-          this.closeNewPlayerModal();
-          this.renderSetupScreen();
-        });
-
-        document.getElementById('btn-toggle-audio').addEventListener('click', () => {
-          SoundFX.enabled = !SoundFX.enabled;
-          DataStore.state.audioEnabled = SoundFX.enabled;
-          DataStore.save();
-          this.updateAudioIcons();
-          if (SoundFX.enabled) SoundFX.tap();
-        });
-
-        document.getElementById('btn-undo').addEventListener('click', () => {
-          if (MatchEngine.undo()) {
-            SoundFX.tap();
-            this.renderGameScreen();
-          }
-        });
-
-        document.getElementById('btn-reset-leg').addEventListener('click', () => {
-          SoundFX.tap();
-          this.openConfirmModal(
-            'Aktuelles Leg neu starten?',
-            'Alle Punkte in diesem Leg werden auf 501 zurückgesetzt.',
-            'Neu starten',
-            'bg-amber-500 hover:bg-amber-400 text-slate-950',
-            () => {
-              MatchEngine.resetCurrentLeg(true);
-              this.renderGameScreen();
-            }
-          );
-        });
-
-        document.getElementById('btn-back-setup').addEventListener('click', () => {
-          SoundFX.tap();
-          if (MatchEngine.history.length > 0) {
-            this.openConfirmModal(
-              'Zurück zum Setup?',
-              'Das laufende Leg wird beendet. Gespeicherte Top-Scores bleiben erhalten.',
-              'Zum Setup',
-              'bg-sky-500 hover:bg-sky-400 text-slate-950',
-              () => {
-                MatchEngine.active = false;
-                this.showSetupScreen();
-              }
-            );
-          } else {
-            MatchEngine.active = false;
-            this.showSetupScreen();
-          }
-        });
-
-        document.querySelectorAll('.numpad-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const digit = btn.getAttribute('data-num');
-            if (MatchEngine.inputBuffer.length >= 3) return;
-            if (MatchEngine.inputBuffer === '0') {
-              MatchEngine.inputBuffer = digit;
-            } else {
-              MatchEngine.inputBuffer += digit;
-            }
-            SoundFX.tap();
-            this.updateInputDisplay();
-          });
-        });
-
-        document.getElementById('btn-num-clear').addEventListener('click', () => {
-          SoundFX.tap();
-          MatchEngine.inputBuffer = '';
-          this.updateInputDisplay();
-        });
-
-        document.getElementById('btn-num-ok').addEventListener('click', () => {
-          const val = MatchEngine.inputBuffer === '' ? 0 : Number(MatchEngine.inputBuffer);
-          this.handleScoreSubmission(val);
-        });
-
-        window.addEventListener('keydown', (e) => {
-          if (!MatchEngine.active) return;
-          if (!document.getElementById('leg-win-modal').classList.contains('hidden')) return;
-          if (!document.getElementById('confirm-modal').classList.contains('hidden')) return;
-
-          if (e.key >= '0' && e.key <= '9') {
-            if (MatchEngine.inputBuffer.length < 3) {
-              MatchEngine.inputBuffer = MatchEngine.inputBuffer === '0' ? e.key : MatchEngine.inputBuffer + e.key;
-              SoundFX.tap();
-              this.updateInputDisplay();
-            }
-          } else if (e.key === 'Backspace' || e.key === 'Escape' || e.key.toLowerCase() === 'c') {
-            MatchEngine.inputBuffer = '';
-            SoundFX.tap();
-            this.updateInputDisplay();
-          } else if (e.key === 'Enter') {
-            e.preventDefault();
-            const val = MatchEngine.inputBuffer === '' ? 0 : Number(MatchEngine.inputBuffer);
-            this.handleScoreSubmission(val);
-          }
-        });
-
-        document.getElementById('btn-next-leg').addEventListener('click', () => {
-          SoundFX.confirm();
-          document.getElementById('leg-win-modal').classList.add('hidden');
-          MatchEngine.startNextLeg();
-          this.renderGameScreen();
-        });
-
-        document.getElementById('btn-win-to-setup').addEventListener('click', () => {
-          SoundFX.tap();
-          document.getElementById('leg-win-modal').classList.add('hidden');
-          MatchEngine.active = false;
-          this.showSetupScreen();
-        });
-
-        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
-          SoundFX.tap();
-          this.closeConfirmModal();
-        });
-        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-          SoundFX.confirm();
-          const cb = this.confirmCallback;
-          this.closeConfirmModal();
-          if (typeof cb === 'function') cb();
-        });
+      if (state.voiceEnabled) {
+        startIcon.classList.remove('text-slate-500');
+        startIcon.classList.add('text-emerald-400');
+        setupIcon.classList.remove('text-slate-500');
+        setupIcon.classList.add('text-emerald-400');
+        gameBtn.classList.remove('text-slate-500');
+        gameBtn.classList.add('text-emerald-400');
+      } else {
+        startIcon.classList.remove('text-emerald-400');
+        startIcon.classList.add('text-slate-500');
+        setupIcon.classList.remove('text-emerald-400');
+        setupIcon.classList.add('text-slate-500');
+        gameBtn.classList.remove('text-emerald-400');
+        gameBtn.classList.add('text-slate-500');
       }
-    };
+    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      UI.init();
+    function toggleVoice() {
+      state.voiceEnabled = !state.voiceEnabled;
+      DataStore.updateSettings({ voiceEnabled: state.voiceEnabled });
+      updateVoiceButtonsUI();
+      if (state.voiceEnabled) {
+        CallerFX.speak('Game on!', { pitch: 1.15, rate: 1.05 });
+      } else if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. SCREEN 1: STARTSEITE (LEG-AUSWAHL)
+     * ============================================================================
+     */
+    function renderStartScreen() {
+      const grid = document.getElementById('leg-options-grid');
+      const subtitle = document.getElementById('best-of-subtitle');
+      const legOptions = [1, 2, 3, 4, 5, 6, 7];
+
+      const bestOf = state.legsToWin * 2 - 1;
+      subtitle.textContent =
+        state.legsToWin === 1
+          ? 'First to 1 Leg (Sudden Death)'
+          : `First to ${state.legsToWin} Legs (Best of ${bestOf})`;
+
+      grid.innerHTML = '';
+      legOptions.forEach((legs) => {
+        const isSelected = state.legsToWin === legs;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex flex-col items-center justify-center py-4 px-2 rounded-2xl border-2 transition key-press ${
+          isSelected
+            ? 'bg-emerald-500/20 border-emerald-500 text-white shadow-lg shadow-emerald-500/15'
+            : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="font-mono text-2xl md:text-3xl font-black ${isSelected ? 'text-emerald-400' : 'text-white'}">${legs}</span>
+          <span class="text-[11px] uppercase tracking-wider font-bold mt-1 ${isSelected ? 'text-emerald-300' : 'text-slate-500'}">
+            ${legs === 1 ? 'Leg' : 'Legs'}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          state.legsToWin = legs;
+          DataStore.updateSettings({ legsToWin: legs });
+          renderStartScreen();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function showScreen(screenId) {
+      ['screen-start', 'screen-setup', 'screen-game'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 7. SCREEN 2: SPIELERAUSWAHL & LÖSCHEN
+     * ============================================================================
+     */
+    function initSetupSelection() {
+      state.players = DataStore.getPlayers();
+      if (state.players.length >= 2) {
+        if (!state.players.some((p) => p.id === state.selectedP1Id)) {
+          state.selectedP1Id = state.players[0].id;
+        }
+        if (!state.players.some((p) => p.id === state.selectedP2Id) || state.selectedP2Id === state.selectedP1Id) {
+          const alt = state.players.find((p) => p.id !== state.selectedP1Id);
+          state.selectedP2Id = alt ? alt.id : null;
+        }
+      } else if (state.players.length === 1) {
+        state.selectedP1Id = state.players[0].id;
+        state.selectedP2Id = null;
+      } else {
+        state.selectedP1Id = null;
+        state.selectedP2Id = null;
+      }
+      renderSetup();
+    }
+
+    function openDeleteModal(player) {
+      state.pendingDeleteId = player.id;
+      document.getElementById('delete-player-text').textContent =
+        `Möchtest du das Profil „${player.name}“ und dessen Statistiken wirklich löschen?`;
+      document.getElementById('modal-delete-player').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      document.getElementById('modal-delete-player').classList.add('hidden');
+    }
+
+    function renderSetup() {
+      const p1List = document.getElementById('p1-list');
+      const p2List = document.getElementById('p2-list');
+      p1List.innerHTML = '';
+      p2List.innerHTML = '';
+
+      document.getElementById('setup-format-badge').textContent =
+        state.legsToWin === 1 ? 'First to 1 Leg' : `First to ${state.legsToWin} Legs`;
+
+      state.players.forEach((player) => {
+        const avg = player.totalDarts > 0 ? ((player.totalPoints / player.totalDarts) * 3).toFixed(1) : '0.0';
+        const topScores = DataStore.getTopScores(player.id, 4).join(', ');
+
+        p1List.appendChild(
+          buildProfileSelectRow(player, {
+            isSelected: player.id === state.selectedP1Id,
+            isDisabled: player.id === state.selectedP2Id,
+            accent: 'emerald',
+            avg,
+            topScores,
+            onSelect: () => {
+              state.selectedP1Id = player.id;
+              renderSetup();
+            },
+            onDelete: () => openDeleteModal(player),
+          })
+        );
+
+        p2List.appendChild(
+          buildProfileSelectRow(player, {
+            isSelected: player.id === state.selectedP2Id,
+            isDisabled: player.id === state.selectedP1Id,
+            accent: 'sky',
+            avg,
+            topScores,
+            onSelect: () => {
+              state.selectedP2Id = player.id;
+              renderSetup();
+            },
+            onDelete: () => openDeleteModal(player),
+          })
+        );
+      });
+
+      const btnStarter1 = document.getElementById('btn-starter-p1');
+      const btnStarter2 = document.getElementById('btn-starter-p2');
+      if (state.matchStarterIndex === 0) {
+        btnStarter1.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+        btnStarter1.textContent = 'Wirft Leg 1 an';
+        btnStarter2.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+        btnStarter2.textContent = 'Als Anwerfer setzen';
+      } else {
+        btnStarter2.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+        btnStarter2.textContent = 'Wirft Leg 1 an';
+        btnStarter1.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition';
+        btnStarter1.textContent = 'Als Anwerfer setzen';
+      }
+
+      const p1 = state.players.find((p) => p.id === state.selectedP1Id);
+      const p2 = state.players.find((p) => p.id === state.selectedP2Id);
+      const startBtn = document.getElementById('btn-start-match');
+      const preview = document.getElementById('setup-match-preview');
+
+      if (p1 && p2) {
+        startBtn.disabled = false;
+        const starterName = state.matchStarterIndex === 0 ? p1.name : p2.name;
+        const formatText = state.legsToWin === 1 ? 'First to 1 Leg' : `First to ${state.legsToWin} Legs`;
+        preview.innerHTML = `<strong class="text-white">${p1.name}</strong> vs. <strong class="text-white">${p2.name}</strong> • ${formatText} • Anwurf: <strong class="text-emerald-400">${starterName}</strong>`;
+      } else {
+        startBtn.disabled = true;
+        preview.textContent = 'Bitte mindestens 2 Spieler anlegen und auswählen.';
+      }
+    }
+
+    function buildProfileSelectRow(player, { isSelected, isDisabled, accent, avg, topScores, onSelect, onDelete }) {
+      const row = document.createElement('div');
+      const borderClass = isSelected
+        ? accent === 'emerald'
+          ? 'border-emerald-500 bg-emerald-500/10'
+          : 'border-sky-500 bg-sky-500/10'
+        : 'border-slate-800 bg-slate-950/60 hover:border-slate-700';
+
+      row.className = `w-full flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 transition ${borderClass}`;
+
+      const selectArea = document.createElement('button');
+      selectArea.type = 'button';
+      selectArea.disabled = isDisabled;
+      selectArea.className = `flex-1 flex items-center gap-3 text-left min-w-0 ${
+        isDisabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
+      }`;
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = 'w-11 h-11 rounded-xl flex items-center justify-center font-black text-base shrink-0 overflow-hidden';
+      renderAvatarContent(avatarDiv, player);
+
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'min-w-0 flex-1';
+      infoDiv.innerHTML = `
+        <div class="font-bold text-white truncate">${player.name}</div>
+        <div class="text-xs text-slate-400 truncate">Avg: <span class="font-mono text-slate-300">${avg}</span> • Top: <span class="font-mono text-slate-300">${topScores}</span></div>
+      `;
+
+      selectArea.appendChild(avatarDiv);
+      selectArea.appendChild(infoDiv);
+      if (!isDisabled) {
+        selectArea.addEventListener('click', onSelect);
+      }
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.title = `${player.name} löschen`;
+      deleteBtn.className =
+        'w-10 h-10 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/25 text-rose-400 flex items-center justify-center shrink-0 transition key-press';
+      deleteBtn.innerHTML = `
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      `;
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onDelete();
+      });
+
+      row.appendChild(selectArea);
+      row.appendChild(deleteBtn);
+      return row;
+    }
+
+    /**
+     * ============================================================================
+     * 8. SCREEN 3: 501 MULTI-LEG GAME ENGINE
+     * ============================================================================
+     */
+    function startMatch() {
+      const p1 = state.players.find((p) => p.id === state.selectedP1Id);
+      const p2 = state.players.find((p) => p.id === state.selectedP2Id);
+      if (!p1 || !p2) return;
+
+      state.legStarterIndex = state.matchStarterIndex;
+
+      state.match = {
+        legNumber: 1,
+        legsToWin: state.legsToWin,
+        activeIndex: state.legStarterIndex,
+        players: [
+          { profile: p1, score: 501, legs: 0, legPoints: 0, legDarts: 0, lastScore: null },
+          { profile: p2, score: 501, legs: 0, legPoints: 0, legDarts: 0, lastScore: null },
+        ],
+        history: [],
+      };
+      state.inputBuffer = '';
+
+      showScreen('screen-game');
+      renderGame();
+      CallerFX.speak(`Game on! ${state.match.players[state.legStarterIndex].profile.name} wirft an!`, {
+        pitch: 1.16,
+        rate: 1.04,
+      });
+    }
+
+    function startNextLeg() {
+      if (!state.match) return;
+      state.match.legNumber += 1;
+      // Anwurf wechselt jedes Leg
+      state.legStarterIndex = state.legStarterIndex === 0 ? 1 : 0;
+      state.match.activeIndex = state.legStarterIndex;
+
+      state.match.players.forEach((p) => {
+        p.score = 501;
+        p.legPoints = 0;
+        p.legDarts = 0;
+        p.lastScore = null;
+      });
+      state.match.history = [];
+      state.inputBuffer = '';
+      renderGame();
+
+      CallerFX.speak(`Leg ${state.match.legNumber}. ${state.match.players[state.legStarterIndex].profile.name} wirft an!`, {
+        pitch: 1.14,
+        rate: 1.04,
+      });
+    }
+
+    function resetCurrentLeg() {
+      if (!state.match) return;
+      state.match.activeIndex = state.legStarterIndex;
+      state.match.players.forEach((p) => {
+        p.score = 501;
+        p.legPoints = 0;
+        p.legDarts = 0;
+        p.lastScore = null;
+      });
+      state.match.history = [];
+      state.inputBuffer = '';
+      renderGame();
+    }
+
+    function submitTurn(rawScore) {
+      if (!state.match) return;
+      const score = Number(rawScore);
+
+      if (isNaN(score) || score < 0 || score > 180 || IMPOSSIBLE_3DART_SCORES.has(score)) {
+        flashInputHint('Ungültige 3-Dart-Punktzahl!', true);
+        CallerFX.playTone(160, 0.2, 'sawtooth', 0.08);
+        return;
+      }
+
+      const idx = state.match.activeIndex;
+      const current = state.match.players[idx];
+      const newRemaining = current.score - score;
+
+      state.match.history.push({
+        playerIndex: idx,
+        prevScore: current.score,
+        prevLegPoints: current.legPoints,
+        prevLegDarts: current.legDarts,
+        prevLastScore: current.lastScore,
+        enteredScore: score,
+        wasBust: false,
+      });
+
+      const lastHistory = state.match.history[state.match.history.length - 1];
+
+      // Check Bust (unter 0 oder genau 1 Rest)
+      if (newRemaining < 0 || newRemaining === 1) {
+        lastHistory.wasBust = true;
+        current.legDarts += 3;
+        current.lastScore = 'BUST';
+        DataStore.recordScore(current.profile.id, 0, 3);
+        CallerFX.bust();
+        showTransientBanner('BUST!', `${current.profile.name} überwirft – Rest bleibt ${current.score}`, 'rose');
+        switchTurn();
+        return;
+      }
+
+      // Check Finish (0 Punkte)
+      if (newRemaining === 0) {
+        current.score = 0;
+        current.legPoints += score;
+        current.legDarts += 3;
+        current.lastScore = score;
+        current.legs += 1;
+        DataStore.recordScore(current.profile.id, score, 3);
+
+        const isMatchWon = current.legs >= state.match.legsToWin;
+        CallerFX.legWin(current.profile.name, isMatchWon);
+        state.inputBuffer = '';
+        renderGame();
+
+        const avg = ((current.legPoints / current.legDarts) * 3).toFixed(1);
+        const legScoreStand = `${state.match.players[0].legs} : ${state.match.players[1].legs} Legs`;
+
+        if (isMatchWon) {
+          showMatchOverlay({
+            badge: 'Match Shot! 🏆',
+            title: `${current.profile.name} gewinnt das Match!`,
+            subtitle: `Endstand: ${legScoreStand} • Leg-Average: ${avg} (${current.legDarts} Darts)`,
+            primaryText: 'Revanche starten',
+            secondaryText: 'Zur Startseite',
+            onPrimary: () => {
+              hideOverlay();
+              startMatch();
+            },
+            onSecondary: () => {
+              hideOverlay();
+              showScreen('screen-start');
+            },
+          });
+        } else {
+          showMatchOverlay({
+            badge: `Game Shot! • ${legScoreStand}`,
+            title: `${current.profile.name} holt Leg ${state.match.legNumber}!`,
+            subtitle: `Leg-Average: ${avg} (${current.legDarts} Darts) • Ziel: ${state.match.legsToWin} Legs`,
+            primaryText: 'Nächstes Leg starten',
+            secondaryText: 'Match beenden',
+            onPrimary: () => {
+              hideOverlay();
+              startNextLeg();
+            },
+            onSecondary: () => {
+              hideOverlay();
+              showScreen('screen-start');
+            },
+          });
+        }
+        return;
+      }
+
+      // Regulärer Wurf
+      current.score = newRemaining;
+      current.legPoints += score;
+      current.legDarts += 3;
+      current.lastScore = score;
+      DataStore.recordScore(current.profile.id, score, 3);
+      CallerFX.callScore(score);
+      switchTurn();
+    }
+
+    function switchTurn() {
+      state.match.activeIndex = state.match.activeIndex === 0 ? 1 : 0;
+      state.inputBuffer = '';
+      renderGame();
+    }
+
+    function undoLastTurn() {
+      if (!state.match || state.match.history.length === 0) return;
+      const last = state.match.history.pop();
+      const target = state.match.players[last.playerIndex];
+
+      target.score = last.prevScore;
+      target.legPoints = last.prevLegPoints;
+      target.legDarts = last.prevLegDarts;
+      target.lastScore = last.prevLastScore;
+
+      DataStore.revertScore(target.profile.id, last.wasBust ? 0 : last.enteredScore, 3);
+
+      state.match.activeIndex = last.playerIndex;
+      state.inputBuffer = '';
+      renderGame();
+    }
+
+    function renderLegDots(containerId, currentLegs, targetLegs, colorClass) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      if (targetLegs > 5) return; // Bei hohen Leg-Zahlen reicht die große Ziffer
+      for (let i = 0; i < targetLegs; i++) {
+        const dot = document.createElement('span');
+        dot.className =
+          i < currentLegs
+            ? `w-2.5 h-2.5 rounded-full ${colorClass}`
+            : 'w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700';
+        el.appendChild(dot);
+      }
+    }
+
+    function renderGame() {
+      if (!state.match) return;
+      const [p1, p2] = state.match.players;
+      const activeIdx = state.match.activeIndex;
+      const activePlayer = state.match.players[activeIdx];
+
+      // Header Format & Status
+      document.getElementById('game-format-indicator').textContent =
+        state.match.legsToWin === 1 ? 'First to 1 Leg' : `First to ${state.match.legsToWin} Legs`;
+
+      const legStarterName = state.match.players[state.legStarterIndex].profile.name;
+      document.getElementById('game-status-banner').textContent =
+        `Leg ${state.match.legNumber} • Anwurf: ${legStarterName}`;
+
+      // Starter Dots
+      document.getElementById('game-p1-starter-dot').classList.toggle('hidden', state.legStarterIndex !== 0);
+      document.getElementById('game-p2-starter-dot').classList.toggle('hidden', state.legStarterIndex !== 1);
+
+      // Player 1 UI
+      renderAvatarContent(document.getElementById('game-p1-avatar'), p1.profile);
+      document.getElementById('game-p1-name').textContent = p1.profile.name;
+      document.getElementById('game-p1-legs').textContent = p1.legs;
+      renderLegDots('game-p1-leg-dots', p1.legs, state.match.legsToWin, 'bg-emerald-400');
+      document.getElementById('game-p1-score').textContent = p1.score;
+      document.getElementById('game-p1-avg').textContent =
+        p1.legDarts > 0 ? ((p1.legPoints / p1.legDarts) * 3).toFixed(1) : '0.0';
+      document.getElementById('game-p1-darts').textContent = p1.legDarts;
+      document.getElementById('game-p1-last').textContent = p1.lastScore !== null ? p1.lastScore : '-';
+
+      const co1 = getCheckoutSuggestion(p1.score);
+      const co1El = document.getElementById('game-p1-checkout');
+      if (co1) {
+        co1El.textContent = co1;
+        co1El.classList.remove('hidden');
+      } else {
+        co1El.classList.add('hidden');
+      }
+
+      // Player 2 UI
+      renderAvatarContent(document.getElementById('game-p2-avatar'), p2.profile);
+      document.getElementById('game-p2-name').textContent = p2.profile.name;
+      document.getElementById('game-p2-legs').textContent = p2.legs;
+      renderLegDots('game-p2-leg-dots', p2.legs, state.match.legsToWin, 'bg-sky-400');
+      document.getElementById('game-p2-score').textContent = p2.score;
+      document.getElementById('game-p2-avg').textContent =
+        p2.legDarts > 0 ? ((p2.legPoints / p2.legDarts) * 3).toFixed(1) : '0.0';
+      document.getElementById('game-p2-darts').textContent = p2.legDarts;
+      document.getElementById('game-p2-last').textContent = p2.lastScore !== null ? p2.lastScore : '-';
+
+      const co2 = getCheckoutSuggestion(p2.score);
+      const co2El = document.getElementById('game-p2-checkout');
+      if (co2) {
+        co2El.textContent = co2;
+        co2El.classList.remove('hidden');
+      } else {
+        co2El.classList.add('hidden');
+      }
+
+      // Active Card Highlighting
+      const card1 = document.getElementById('card-p1');
+      const card2 = document.getElementById('card-p2');
+      const lbl1 = document.getElementById('game-p1-turn-label');
+      const lbl2 = document.getElementById('game-p2-turn-label');
+      const score1El = document.getElementById('game-p1-score');
+      const score2El = document.getElementById('game-p2-score');
+
+      if (activeIdx === 0) {
+        card1.className = 'relative flex flex-col justify-between bg-slate-900/95 border-2 border-emerald-500 rounded-3xl p-4 md:p-5 transition-all min-h-0 active-player-glow';
+        card2.className = 'relative flex flex-col justify-between bg-slate-900/45 border-2 border-slate-800 rounded-3xl p-4 md:p-5 transition-all min-h-0';
+        lbl1.textContent = 'Am Zug';
+        lbl1.className = 'text-xs font-bold text-emerald-400 uppercase tracking-wider';
+        lbl2.textContent = 'Wartet';
+        lbl2.className = 'text-xs font-bold text-slate-500 uppercase tracking-wider';
+        score1El.classList.replace('text-slate-300', 'text-white');
+        score2El.classList.replace('text-white', 'text-slate-300');
+      } else {
+        card2.className = 'relative flex flex-col justify-between bg-slate-900/95 border-2 border-sky-500 rounded-3xl p-4 md:p-5 transition-all min-h-0 active-player-glow';
+        card1.className = 'relative flex flex-col justify-between bg-slate-900/45 border-2 border-slate-800 rounded-3xl p-4 md:p-5 transition-all min-h-0';
+        lbl2.textContent = 'Am Zug';
+        lbl2.className = 'text-xs font-bold text-sky-400 uppercase tracking-wider';
+        lbl1.textContent = 'Wartet';
+        lbl1.className = 'text-xs font-bold text-slate-500 uppercase tracking-wider';
+        score2El.classList.replace('text-slate-300', 'text-white');
+        score1El.classList.replace('text-white', 'text-slate-300');
+      }
+
+      // Personal Top-Scores Quick Grid
+      document.getElementById('quick-scores-title').textContent = `Top-Scores • ${activePlayer.profile.name}`;
+      const quickGrid = document.getElementById('quick-scores-grid');
+      quickGrid.innerHTML = '';
+      const topScores = DataStore.getTopScores(activePlayer.profile.id, 6);
+
+      topScores.forEach((val) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isHigh = val >= 100;
+        btn.className = isHigh
+          ? 'py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-mono text-lg md:text-xl font-extrabold transition key-press'
+          : 'py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-white font-mono text-lg md:text-xl font-extrabold transition key-press';
+        btn.textContent = val;
+        btn.addEventListener('click', () => submitTurn(val));
+        quickGrid.appendChild(btn);
+      });
+
+      // Keypad Input Display & Undo State
+      document.getElementById('score-input-display').textContent = state.inputBuffer === '' ? '0' : state.inputBuffer;
+      document.getElementById('btn-undo').disabled = state.match.history.length === 0;
+    }
+
+    function flashInputHint(msg, isError = false) {
+      const hint = document.getElementById('input-preview-hint');
+      hint.textContent = msg;
+      hint.className = isError ? 'text-xs font-bold text-rose-400' : 'text-xs text-slate-400';
+      setTimeout(() => {
+        hint.textContent = 'Tippe Punkte (0–180)';
+        hint.className = 'text-xs text-slate-400';
+      }, 1800);
+    }
+
+    function showTransientBanner(badge, title, color = 'rose') {
+      const overlay = document.getElementById('overlay-banner');
+      const card = document.getElementById('overlay-card');
+      const badgeEl = document.getElementById('overlay-badge');
+      const titleEl = document.getElementById('overlay-title');
+      const subEl = document.getElementById('overlay-subtitle');
+      const actions = document.getElementById('overlay-actions');
+
+      card.className = `bg-slate-900 border-2 border-${color}-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in`;
+      badgeEl.className = `inline-block px-4 py-1 rounded-full bg-${color}-500/20 text-${color}-400 text-xs font-extrabold uppercase tracking-widest mb-3`;
+      badgeEl.textContent = badge;
+      titleEl.textContent = title;
+      subEl.textContent = 'Der nächste Spieler ist am Zug.';
+      actions.classList.add('hidden');
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        actions.classList.remove('hidden');
+      }, 1250);
+    }
+
+    function showMatchOverlay({ badge, title, subtitle, primaryText, secondaryText, onPrimary, onSecondary }) {
+      const overlay = document.getElementById('overlay-banner');
+      const card = document.getElementById('overlay-card');
+      const badgeEl = document.getElementById('overlay-badge');
+      const titleEl = document.getElementById('overlay-title');
+      const subEl = document.getElementById('overlay-subtitle');
+      const actions = document.getElementById('overlay-actions');
+      const btnPrim = document.getElementById('btn-overlay-primary');
+      const btnSec = document.getElementById('btn-overlay-secondary');
+
+      card.className = 'bg-slate-900 border-2 border-emerald-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in';
+      badgeEl.className = 'inline-block px-4 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-3';
+      badgeEl.textContent = badge;
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
+      btnPrim.textContent = primaryText;
+      btnSec.textContent = secondaryText;
+
+      btnPrim.onclick = onPrimary;
+      btnSec.onclick = onSecondary;
+
+      actions.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+    }
+
+    function hideOverlay() {
+      document.getElementById('overlay-banner').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 9. EVENT LISTENERS & INITIALIZATION
+     * ============================================================================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      CallerFX.init();
+      updateVoiceButtonsUI();
+      renderStartScreen();
+      initSetupSelection();
+
+      // Navigation Startseite <-> Spielerauswahl <-> Arena
+      document.getElementById('btn-to-setup').addEventListener('click', () => {
+        renderSetup();
+        showScreen('screen-setup');
+      });
+
+      document.getElementById('btn-back-to-start').addEventListener('click', () => {
+        renderStartScreen();
+        showScreen('screen-start');
+      });
+
+      document.getElementById('btn-start-match').addEventListener('click', startMatch);
+
+      document.getElementById('btn-back-setup').addEventListener('click', () => {
+        state.players = DataStore.getPlayers();
+        renderSetup();
+        showScreen('screen-setup');
+      });
+
+      // Voice Toggles (Start, Setup & Game)
+      document.getElementById('btn-toggle-voice-start').addEventListener('click', toggleVoice);
+      document.getElementById('btn-toggle-voice-setup').addEventListener('click', toggleVoice);
+      document.getElementById('btn-toggle-voice-game').addEventListener('click', toggleVoice);
+
+      // Starter Selection in Setup
+      document.getElementById('btn-starter-p1').addEventListener('click', () => {
+        state.matchStarterIndex = 0;
+        renderSetup();
+      });
+      document.getElementById('btn-starter-p2').addEventListener('click', () => {
+        state.matchStarterIndex = 1;
+        renderSetup();
+      });
+
+      // Game Actions
+      document.getElementById('btn-undo').addEventListener('click', undoLastTurn);
+      document.getElementById('btn-reset-leg').addEventListener('click', resetCurrentLeg);
+
+      // Keypad Numbers
+      document.querySelectorAll('.num-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const digit = btn.getAttribute('data-num');
+          if (state.inputBuffer.length >= 3) return;
+          const next = state.inputBuffer === '0' ? digit : state.inputBuffer + digit;
+          if (Number(next) > 180) {
+            flashInputHint('Maximal 180 möglich', true);
+            return;
+          }
+          state.inputBuffer = next;
+          document.getElementById('score-input-display').textContent = state.inputBuffer;
+        });
+      });
+
+      document.getElementById('btn-clear-input').addEventListener('click', () => {
+        state.inputBuffer = '';
+        document.getElementById('score-input-display').textContent = '0';
+      });
+
+      document.getElementById('btn-submit-zero').addEventListener('click', () => submitTurn(0));
+      document.getElementById('btn-submit-score').addEventListener('click', () => {
+        const val = state.inputBuffer === '' ? 0 : Number(state.inputBuffer);
+        submitTurn(val);
+      });
+
+      // Modal: Neuer Spieler
+      const modal = document.getElementById('modal-new-player');
+      const nameInput = document.getElementById('input-player-name');
+      const avatarPreview = document.getElementById('avatar-preview-box');
+
+      document.getElementById('btn-open-new-player').addEventListener('click', () => {
+        nameInput.value = '';
+        state.newPlayerColor = '#10b981';
+        state.newPlayerAvatarDataUrl = null;
+        avatarPreview.innerHTML = '?';
+        avatarPreview.style.backgroundColor = state.newPlayerColor;
+        modal.classList.remove('hidden');
+        setTimeout(() => nameInput.focus(), 50);
+      });
+
+      const closeModal = () => modal.classList.add('hidden');
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+
+      nameInput.addEventListener('input', () => {
+        if (!state.newPlayerAvatarDataUrl) {
+          avatarPreview.textContent = getInitials(nameInput.value);
+        }
+      });
+
+      document.querySelectorAll('.color-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.color-opt').forEach((b) =>
+            b.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-900')
+          );
+          btn.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-slate-900');
+          state.newPlayerColor = btn.getAttribute('data-color');
+          if (!state.newPlayerAvatarDataUrl) {
+            avatarPreview.style.backgroundColor = state.newPlayerColor;
+          }
+        });
+      });
+
+      document.getElementById('input-player-avatar').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const compressed = await compressImageToDataUrl(file, 160);
+        state.newPlayerAvatarDataUrl = compressed;
+        avatarPreview.innerHTML = `<img src="${compressed}" class="w-full h-full object-cover" />`;
+      });
+
+      document.getElementById('form-new-player').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const created = DataStore.addPlayer({
+          name,
+          color: state.newPlayerColor,
+          avatarUrl: state.newPlayerAvatarDataUrl,
+        });
+        state.players = DataStore.getPlayers();
+        if (!state.selectedP1Id) state.selectedP1Id = created.id;
+        else if (!state.selectedP2Id && state.selectedP1Id !== created.id) state.selectedP2Id = created.id;
+        renderSetup();
+        closeModal();
+      });
+
+      // Modal: Spieler löschen
+      document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+      document.getElementById('btn-confirm-delete').addEventListener('click', () => {
+        if (!state.pendingDeleteId) return;
+        DataStore.deletePlayer(state.pendingDeleteId);
+        closeDeleteModal();
+        initSetupSelection();
+      });
     });
   </script>
 </body>
