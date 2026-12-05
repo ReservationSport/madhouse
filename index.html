@@ -2104,16 +2104,16 @@ commitRegularOrBustTurn(idx, score, isBust, 0);
       document.getElementById('overlay-banner').classList.add('hidden');
     }
 
-    /**
+   /**
      * ============================================================================
      * 10. EVENT LISTENERS & INITIALIZATION
      * ============================================================================
      */
     document.addEventListener('DOMContentLoaded', () => {
-  CallerFX.init();
-  updateVoiceButtonsUI();
-  renderStartScreen();
-  initSetupSelection();
+      CallerFX.init();
+      updateVoiceButtonsUI();
+      renderStartScreen();
+      initSetupSelection();
 
       // Navigation Start -> Setup -> Bull-Off -> Game
       document.getElementById('btn-to-setup').addEventListener('click', () => {
