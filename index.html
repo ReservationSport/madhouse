@@ -63,7 +63,7 @@
       animation: pulseBorderOrange 2.4s infinite;
     }
     @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
+      0% { transform: scale(0.88); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .pop-in {
@@ -75,7 +75,6 @@
 
   <!-- ==================== SCREEN 1: STARTSEITE (MATCH-FORMAT) ==================== -->
   <section id="screen-start" class="flex flex-col h-full w-full max-w-5xl mx-auto p-4 md:p-8 justify-between">
-    <!-- Top Bar -->
     <header class="flex items-center justify-between border-b border-slate-800/90 pb-4">
       <div class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/35 flex items-center justify-center text-orange-500">
@@ -103,7 +102,6 @@
       </button>
     </header>
 
-    <!-- Center: Leg-Auswahl -->
     <main class="flex-1 flex flex-col justify-center items-center my-4">
       <div class="w-full max-w-3xl bg-slate-900/85 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col items-center text-center shadow-2xl">
         <span class="px-3.5 py-1 rounded-full bg-orange-500/15 border border-orange-500/35 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-3">
@@ -114,7 +112,6 @@
           First to 3 Legs (Best of 5)
         </p>
 
-        <!-- Leg Buttons Grid -->
         <div id="leg-options-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-3 w-full mt-7"></div>
 
         <div class="mt-6 flex flex-wrap justify-center items-center gap-6 text-xs md:text-sm text-slate-400">
@@ -131,7 +128,6 @@
       </div>
     </main>
 
-    <!-- Footer: Weiter zur Spielerauswahl -->
     <footer class="pt-3 border-t border-slate-800/90 flex justify-end">
       <button id="btn-to-setup" type="button" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-lg tracking-wide shadow-lg shadow-orange-500/20 transition flex items-center justify-center gap-3 key-press">
         <span>Weiter zur Spielerauswahl</span>
@@ -144,7 +140,6 @@
 
   <!-- ==================== SCREEN 2: SPIELERAUSWAHL ==================== -->
   <section id="screen-setup" class="hidden flex-col h-full w-full max-w-6xl mx-auto p-4 md:p-6 justify-between">
-    <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3">
       <div class="flex items-center gap-3">
         <button id="btn-back-to-start" type="button" class="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-300 transition key-press" title="Zurück zur Leg-Auswahl">
@@ -183,9 +178,7 @@
       </div>
     </header>
 
-    <!-- Player Selection Grid -->
     <main class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 my-3 flex-1 min-h-0">
-      <!-- Spieler 1 Auswahl -->
       <div class="flex flex-col bg-slate-900/80 border border-slate-800 rounded-2xl p-4 min-h-0">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Spieler 1</span>
@@ -194,7 +187,6 @@
         <div id="p1-list" class="flex-1 overflow-y-auto custom-scroll space-y-2 pr-1"></div>
       </div>
 
-      <!-- Spieler 2 Auswahl -->
       <div class="flex flex-col bg-slate-900/80 border border-slate-800 rounded-2xl p-4 min-h-0">
         <div class="flex items-center justify-between mb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Spieler 2</span>
@@ -204,7 +196,6 @@
       </div>
     </main>
 
-    <!-- Footer: Weiter zum Bull-Off -->
     <footer class="pt-3 border-t border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-3">
       <div id="setup-match-preview" class="text-sm text-slate-400">
         Bereit zum Ausbullen
@@ -221,7 +212,6 @@
 
   <!-- ==================== SCREEN 3: BULL-OFF (WER STARTET?) ==================== -->
   <section id="screen-bull" class="hidden flex-col h-full w-full max-w-5xl mx-auto p-4 md:p-8 justify-between">
-    <!-- Header -->
     <header class="flex items-center justify-between border-b border-slate-800/90 pb-4">
       <div class="flex items-center gap-3">
         <button id="btn-back-to-setup-from-bull" type="button" class="w-11 h-11 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-center text-slate-300 transition key-press" title="Zurück zur Spielerauswahl">
@@ -240,7 +230,6 @@
       </span>
     </header>
 
-    <!-- Center: Bull-Off Cards -->
     <main class="flex-1 flex flex-col justify-center items-center my-4">
       <div class="text-center mb-6">
         <div class="w-16 h-16 rounded-full bg-orange-500/15 border-2 border-orange-500 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-orange-500/20">
@@ -253,7 +242,6 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full max-w-3xl">
-        <!-- Bull Player 1 Card -->
         <button id="btn-bull-win-p1" type="button" class="group flex flex-col items-center justify-center bg-slate-900/90 hover:bg-slate-900 border-2 border-slate-800 hover:border-orange-500 rounded-3xl p-6 md:p-8 transition shadow-xl key-press">
           <div id="bull-p1-avatar" class="w-20 h-20 rounded-2xl flex items-center justify-center font-black text-2xl mb-4 overflow-hidden border-2 border-slate-700 group-hover:border-orange-400 transition"></div>
           <span class="text-xs font-bold uppercase tracking-wider text-orange-400 mb-1">Spieler 1</span>
@@ -263,7 +251,6 @@
           </span>
         </button>
 
-        <!-- Bull Player 2 Card -->
         <button id="btn-bull-win-p2" type="button" class="group flex flex-col items-center justify-center bg-slate-900/90 hover:bg-slate-900 border-2 border-slate-800 hover:border-orange-500 rounded-3xl p-6 md:p-8 transition shadow-xl key-press">
           <div id="bull-p2-avatar" class="w-20 h-20 rounded-2xl flex items-center justify-center font-black text-2xl mb-4 overflow-hidden border-2 border-slate-700 group-hover:border-orange-400 transition"></div>
           <span class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Spieler 2</span>
@@ -275,7 +262,6 @@
       </div>
     </main>
 
-    <!-- Footer: Zufalls-Münzwurf falls unentschieden / schnell -->
     <footer class="pt-3 border-t border-slate-800/90 flex justify-center">
       <button id="btn-bull-random" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs md:text-sm font-semibold flex items-center gap-2 transition key-press">
         <svg class="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -442,7 +428,7 @@
       </div>
 
       <!-- RIGHT: Top Scores Quick Select + Keypad (5 Cols on lg) -->
-      <div class="lg:col-span-5 flex flex-col bg-slate-900/90 border border-slate-800 rounded-3xl p-3.5 md:p-4 gap-3 min-h-0">
+      <div class="lg:col-span-5 flex flex-col bg-slate-900/90 border border-slate-800 rounded-3xl p-3.5 md:p-4 gap-2.5 min-h-0">
         <!-- Personal Top-Scores Section -->
         <div class="shrink-0">
           <div class="flex items-center justify-between mb-1.5">
@@ -454,14 +440,17 @@
           <div id="quick-scores-grid" class="grid grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- Score Input Display -->
-        <div class="shrink-0 bg-[#090b10] border border-slate-800 rounded-2xl px-4 py-2.5 flex items-center justify-between">
-          <div>
+        <!-- Score Input Display + CHECK Button -->
+        <div class="shrink-0 bg-[#090b10] border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
             <span class="text-[11px] uppercase tracking-wider text-slate-500 font-bold block">Aufnahme</span>
-            <span id="input-preview-hint" class="text-xs text-slate-400">Tippe Punkte (0–180)</span>
+            <span id="input-preview-hint" class="text-xs text-slate-400 truncate block">Tippe Punkte (0–180)</span>
           </div>
-          <div class="flex items-center gap-3">
-            <span id="score-input-display" class="font-mono text-3xl md:text-4xl font-black text-white min-w-[72px] text-right">
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btn-quick-check" type="button" disabled class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800/80 disabled:text-slate-600 disabled:border-slate-800 disabled:pointer-events-none border border-emerald-400/50 text-slate-950 font-black text-xs md:text-sm uppercase tracking-wider shadow-md shadow-emerald-500/20 transition key-press">
+              CHECK
+            </button>
+            <span id="score-input-display" class="font-mono text-3xl md:text-4xl font-black text-white min-w-[64px] text-right">
               0
             </span>
             <button id="btn-clear-input" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition key-press" title="Eingabe löschen">
@@ -576,21 +565,99 @@
     </div>
   </div>
 
-  <!-- ==================== OVERLAY: BUST / LEG / MATCH WON ==================== -->
-  <div id="overlay-banner" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="overlay-card" class="bg-slate-900 border-2 border-orange-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in">
-      <div id="overlay-badge" class="inline-block px-4 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-3">
+  <!-- ==================== MODAL: CHECKOUT DETAILS (DARTS & VERSUCHE) ==================== -->
+  <div id="modal-checkout-details" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-emerald-500 rounded-3xl w-full max-w-lg p-6 md:p-7 shadow-2xl pop-in">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-extrabold uppercase tracking-widest mb-2">
+          Checkout erfolgreich!
+        </span>
+        <h3 id="checkout-modal-title" class="text-2xl md:text-3xl font-black text-white">
+          Pascal checkt 40!
+        </h3>
+        <p id="checkout-modal-route" class="text-xs md:text-sm text-slate-400 mt-1 font-mono">
+          Finish-Weg: D20
+        </p>
+      </div>
+
+      <!-- Frage 1: Darts in der letzten Aufnahme -->
+      <div class="mb-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300 mb-2">
+          1. Mit welchem Dart gecheckt? (Anzahl Würfe in dieser Aufnahme)
+        </label>
+        <div id="checkout-darts-used-grid" class="grid grid-cols-3 gap-2.5">
+          <button type="button" data-darts="1" class="chk-dart-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] text-white font-mono text-xl font-black transition key-press">
+            1 Dart
+          </button>
+          <button type="button" data-darts="2" class="chk-dart-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] text-white font-mono text-xl font-black transition key-press">
+            2 Darts
+          </button>
+          <button type="button" data-darts="3" class="chk-dart-btn py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xl font-black transition key-press">
+            3 Darts
+          </button>
+        </div>
+      </div>
+
+      <!-- Frage 2: Anzahl Checkout-Versuche (Doppel-Darts im Leg) -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            2. Checkout-Versuche auf Doppel (inkl. Treffer)
+          </label>
+          <span class="text-[11px] text-slate-500">Für Checkout-Quote</span>
+        </div>
+        <div id="checkout-attempts-grid" class="grid grid-cols-5 gap-2">
+          <!-- Buttons 1..10 per JS -->
+        </div>
+        <div class="mt-2.5 flex items-center justify-between bg-[#090b10] border border-slate-800 rounded-xl px-3.5 py-2">
+          <span class="text-xs text-slate-400 font-semibold">Mehr als 10 Versuche:</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-attempts-minus" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black transition key-press">-</button>
+            <span id="checkout-attempts-display" class="font-mono text-lg font-black text-orange-400 min-w-[32px] text-center">1</span>
+            <button id="btn-attempts-plus" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black transition key-press">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btn-cancel-checkout-modal" type="button" class="py-3.5 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition key-press">
+          Abbrechen
+        </button>
+        <button id="btn-confirm-checkout-modal" type="button" class="flex-1 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-base tracking-wide shadow-lg shadow-orange-500/20 transition key-press">
+          Leg-Zusammenfassung anzeigen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY: BUST / LEG SUMMARY / MATCH WON ==================== -->
+  <div id="overlay-banner" class="hidden fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="overlay-card" class="bg-slate-900 border-2 border-orange-500 rounded-3xl p-6 md:p-7 max-w-2xl w-full text-center shadow-2xl pop-in">
+      <div id="overlay-badge" class="inline-block px-4 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-2">
         Game Shot!
       </div>
-      <h2 id="overlay-title" class="text-3xl md:text-4xl font-black text-white mb-2">Pascal gewinnt!</h2>
-      <p id="overlay-subtitle" class="text-slate-400 text-sm md:text-base mb-6">
-        3-Dart Average: 62.4 • 24 Darts
+      <h2 id="overlay-title" class="text-2xl md:text-3xl font-black text-white mb-1">Pascal gewinnt!</h2>
+      <p id="overlay-subtitle" class="text-slate-400 text-xs md:text-sm mb-4">
+        Endstand: 1 : 0 Legs
       </p>
+
+      <!-- Leg Stats Tabelle -->
+      <div id="overlay-stats-container" class="hidden mb-5 bg-[#090b10] border border-slate-800 rounded-2xl overflow-hidden text-left">
+        <div class="grid grid-cols-12 items-center px-4 py-2.5 bg-slate-950 border-b border-slate-800 text-xs font-extrabold uppercase tracking-wider">
+          <div id="stat-header-p1" class="col-span-4 text-orange-400 truncate">Spieler 1</div>
+          <div class="col-span-4 text-center text-slate-500">Leg-Statistik</div>
+          <div id="stat-header-p2" class="col-span-4 text-right text-amber-400 truncate">Spieler 2</div>
+        </div>
+        <div id="overlay-stats-rows" class="divide-y divide-slate-800/70 text-xs md:text-sm">
+          <!-- Wird dynamisch befüllt -->
+        </div>
+      </div>
+
       <div id="overlay-actions" class="flex flex-col sm:flex-row gap-3">
-        <button id="btn-overlay-secondary" type="button" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">
+        <button id="btn-overlay-secondary" type="button" class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition key-press">
           Zur Startseite
         </button>
-        <button id="btn-overlay-primary" type="button" class="flex-1 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black">
+        <button id="btn-overlay-primary" type="button" class="flex-1 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black transition key-press">
           Nächstes Leg
         </button>
       </div>
@@ -791,6 +858,10 @@
     const BOGEY_NUMBERS = new Set([159, 162, 163, 165, 166, 168, 169]);
     const IMPOSSIBLE_3DART_SCORES = new Set([163, 166, 169, 172, 173, 175, 176, 178, 179]);
 
+    function isValidCheckoutScore(score) {
+      return score >= 2 && score <= 170 && !BOGEY_NUMBERS.has(score);
+    }
+
     /**
      * ============================================================================
      * 3. DARTS CALLER ENGINE
@@ -962,6 +1033,12 @@
       inputBuffer: '',
       newPlayerColor: '#f97316',
       newPlayerAvatarDataUrl: null,
+      pendingCheckout: {
+        playerIndex: 0,
+        checkoutScore: 0,
+        dartsUsed: 3,
+        checkoutAttempts: 1,
+      },
     };
 
     /**
@@ -994,6 +1071,12 @@
       if (score < 2 || score > 170) return null;
       if (BOGEY_NUMBERS.has(score)) return 'Kein Finish (Bogey)';
       return CHECKOUTS[score] || null;
+    }
+
+    function getMinDartsRequiredForCheckout(score) {
+      if (score === 50 || (score <= 40 && score % 2 === 0)) return 1;
+      if (score <= 110 && !new Set([99, 102, 103, 105, 106, 108, 109]).has(score)) return 2;
+      return 3;
     }
 
     function compressImageToDataUrl(file, maxSize = 160) {
@@ -1291,9 +1374,29 @@
 
     /**
      * ============================================================================
-     * 9. SCREEN 4: 501 MULTI-LEG GAME ENGINE
+     * 9. SCREEN 4: 501 MULTI-LEG GAME ENGINE + CHECKOUT DIALOG & LEG STATS
      * ============================================================================
      */
+    function createEmptyLegPlayerState(profile) {
+      return {
+        profile,
+        score: 501,
+        legs: 0,
+        legPoints: 0,
+        legDarts: 0,
+        lastScore: null,
+        legScores: [], // Liste aller geworfenen Aufnahme-Werte im aktuellen Leg
+      };
+    }
+
+    function resetPlayerForNewLeg(p) {
+      p.score = 501;
+      p.legPoints = 0;
+      p.legDarts = 0;
+      p.lastScore = null;
+      p.legScores = [];
+    }
+
     function startMatch() {
       const p1 = state.players.find((p) => p.id === state.selectedP1Id);
       const p2 = state.players.find((p) => p.id === state.selectedP2Id);
@@ -1305,10 +1408,7 @@
         legNumber: 1,
         legsToWin: state.legsToWin,
         activeIndex: state.legStarterIndex,
-        players: [
-          { profile: p1, score: 501, legs: 0, legPoints: 0, legDarts: 0, lastScore: null },
-          { profile: p2, score: 501, legs: 0, legPoints: 0, legDarts: 0, lastScore: null },
-        ],
+        players: [createEmptyLegPlayerState(p1), createEmptyLegPlayerState(p2)],
         history: [],
       };
       state.inputBuffer = '';
@@ -1327,12 +1427,7 @@
       state.legStarterIndex = state.legStarterIndex === 0 ? 1 : 0;
       state.match.activeIndex = state.legStarterIndex;
 
-      state.match.players.forEach((p) => {
-        p.score = 501;
-        p.legPoints = 0;
-        p.legDarts = 0;
-        p.lastScore = null;
-      });
+      state.match.players.forEach(resetPlayerForNewLeg);
       state.match.history = [];
       state.inputBuffer = '';
       renderGame();
@@ -1346,15 +1441,222 @@
     function resetCurrentLeg() {
       if (!state.match) return;
       state.match.activeIndex = state.legStarterIndex;
-      state.match.players.forEach((p) => {
-        p.score = 501;
-        p.legPoints = 0;
-        p.legDarts = 0;
-        p.lastScore = null;
-      });
+      state.match.players.forEach(resetPlayerForNewLeg);
       state.match.history = [];
       state.inputBuffer = '';
       renderGame();
+    }
+
+    function triggerQuickCheck() {
+      if (!state.match) return;
+      const idx = state.match.activeIndex;
+      const current = state.match.players[idx];
+      if (!isValidCheckoutScore(current.score)) {
+        flashInputHint('Aktuell kein gültiges Finish möglich', true);
+        return;
+      }
+      openCheckoutDetailsModal(idx, current.score);
+    }
+
+    function openCheckoutDetailsModal(playerIndex, checkoutScore) {
+      const player = state.match.players[playerIndex];
+      const minDarts = getMinDartsRequiredForCheckout(checkoutScore);
+
+      state.pendingCheckout = {
+        playerIndex,
+        checkoutScore,
+        dartsUsed: 3,
+        checkoutAttempts: 1,
+        minDarts,
+      };
+
+      document.getElementById('checkout-modal-title').textContent =
+        `${player.profile.name} checkt ${checkoutScore}!`;
+      const route = getCheckoutSuggestion(checkoutScore);
+      document.getElementById('checkout-modal-route').textContent = route
+        ? `Finish-Weg: ${route}`
+        : `Rest ${checkoutScore} auf Doppel gecheckt`;
+
+      renderCheckoutDetailsModal();
+      document.getElementById('modal-checkout-details').classList.remove('hidden');
+    }
+
+    function closeCheckoutDetailsModal() {
+      document.getElementById('modal-checkout-details').classList.add('hidden');
+    }
+
+    function renderCheckoutDetailsModal() {
+      const { dartsUsed, checkoutAttempts, minDarts } = state.pendingCheckout;
+
+      // Darts-Buttons (1, 2, 3)
+      document.querySelectorAll('.chk-dart-btn').forEach((btn) => {
+        const d = Number(btn.getAttribute('data-darts'));
+        const impossible = d < minDarts;
+        btn.disabled = impossible;
+
+        if (impossible) {
+          btn.className =
+            'chk-dart-btn py-3.5 rounded-2xl border-2 border-slate-900 bg-slate-950/50 text-slate-700 font-mono text-xl font-black cursor-not-allowed';
+        } else if (d === dartsUsed) {
+          btn.className =
+            'chk-dart-btn py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 text-emerald-300 font-mono text-xl font-black transition key-press';
+        } else {
+          btn.className =
+            'chk-dart-btn py-3.5 rounded-2xl border-2 border-slate-800 bg-[#090b10] hover:border-slate-700 text-white font-mono text-xl font-black transition key-press';
+        }
+      });
+
+      // Checkout-Versuche (1..10 Grid)
+      const attemptsGrid = document.getElementById('checkout-attempts-grid');
+      attemptsGrid.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = checkoutAttempts === i;
+        btn.className = isSelected
+          ? 'py-2.5 rounded-xl border-2 border-orange-500 bg-orange-500/20 text-orange-300 font-mono text-base font-black transition key-press'
+          : 'py-2.5 rounded-xl border border-slate-800 bg-[#090b10] hover:border-slate-700 text-slate-300 font-mono text-base font-bold transition key-press';
+        btn.textContent = i;
+        btn.addEventListener('click', () => {
+          state.pendingCheckout.checkoutAttempts = i;
+          renderCheckoutDetailsModal();
+        });
+        attemptsGrid.appendChild(btn);
+      }
+
+      document.getElementById('checkout-attempts-display').textContent = checkoutAttempts;
+    }
+
+    function confirmCheckoutAndFinishLeg() {
+      if (!state.match) return;
+      const { playerIndex, checkoutScore, dartsUsed, checkoutAttempts } = state.pendingCheckout;
+      const current = state.match.players[playerIndex];
+
+      closeCheckoutDetailsModal();
+
+      state.match.history.push({
+        playerIndex,
+        prevScore: current.score,
+        prevLegPoints: current.legPoints,
+        prevLegDarts: current.legDarts,
+        prevLastScore: current.lastScore,
+        prevLegScoresLength: current.legScores.length,
+        enteredScore: checkoutScore,
+        dartsUsed,
+        wasBust: false,
+        wasCheckout: true,
+      });
+
+      current.score = 0;
+      current.legPoints += checkoutScore;
+      current.legDarts += dartsUsed;
+      current.lastScore = checkoutScore;
+      current.legScores.push(checkoutScore);
+      current.legs += 1;
+
+      DataStore.recordScore(current.profile.id, checkoutScore, dartsUsed);
+
+      const isMatchWon = current.legs >= state.match.legsToWin;
+      CallerFX.legWin(current.profile.name, isMatchWon);
+      state.inputBuffer = '';
+      renderGame();
+
+      const legScoreStand = `${state.match.players[0].legs} : ${state.match.players[1].legs} Legs`;
+      const statsData = buildLegSummaryStats(playerIndex, checkoutScore, dartsUsed, checkoutAttempts);
+
+      if (isMatchWon) {
+        showMatchOverlay({
+          badge: 'Match Shot! 🏆',
+          title: `${current.profile.name} gewinnt das Match!`,
+          subtitle: `Endstand: ${legScoreStand} • Leg ${state.match.legNumber} beendet mit ${checkoutScore} (${dartsUsed} ${dartsUsed === 1 ? 'Dart' : 'Darts'})`,
+          stats: statsData,
+          primaryText: 'Revanche starten',
+          secondaryText: 'Zur Startseite',
+          onPrimary: () => {
+            hideOverlay();
+            openBullScreen();
+          },
+          onSecondary: () => {
+            hideOverlay();
+            showScreen('screen-start');
+          },
+        });
+      } else {
+        showMatchOverlay({
+          badge: `Game Shot! • ${legScoreStand}`,
+          title: `${current.profile.name} holt Leg ${state.match.legNumber}!`,
+          subtitle: `Check: ${checkoutScore} mit ${dartsUsed} ${dartsUsed === 1 ? 'Dart' : 'Darts'} • Ziel: ${state.match.legsToWin} Legs`,
+          stats: statsData,
+          primaryText: 'Nächstes Leg starten',
+          secondaryText: 'Match beenden',
+          onPrimary: () => {
+            hideOverlay();
+            startNextLeg();
+          },
+          onSecondary: () => {
+            hideOverlay();
+            showScreen('screen-start');
+          },
+        });
+      }
+    }
+
+    function buildLegSummaryStats(winnerIndex, checkoutScore, finishDarts, checkoutAttempts) {
+      const p1 = state.match.players[0];
+      const p2 = state.match.players[1];
+
+      const calcPlayerStats = (p, idx) => {
+        const isWinner = idx === winnerIndex;
+        const avg = p.legDarts > 0 ? ((p.legPoints / p.legDarts) * 3).toFixed(1) : '0.0';
+
+        // First 9 Darts Average (erste 3 Aufnahmen = 9 Darts)
+        const first3Turns = p.legScores.slice(0, 3);
+        const first9Points = first3Turns.reduce((sum, val) => sum + val, 0);
+        const first9Darts = first3Turns.length * 3;
+        const first9Avg = first9Darts > 0 ? ((first9Points / first9Darts) * 3).toFixed(1) : '0.0';
+
+        const highest = p.legScores.length > 0 ? Math.max(...p.legScores) : 0;
+        const tonPlus = p.legScores.filter((s) => s >= 100 && s < 140).length;
+        const ton40Plus = p.legScores.filter((s) => s >= 140 && s < 180).length;
+        const max180 = p.legScores.filter((s) => s === 180).length;
+
+        const checkoutQuote = isWinner
+          ? `${Math.round((1 / Math.max(1, checkoutAttempts)) * 100)}% (1/${checkoutAttempts})`
+          : '0% (0)';
+
+        const checkoutText = isWinner
+          ? `${checkoutScore} (${finishDarts} ${finishDarts === 1 ? 'Dart' : 'Darts'})`
+          : `Rest ${p.score}`;
+
+        return {
+          avg,
+          first9Avg,
+          darts: String(p.legDarts),
+          checkoutQuote,
+          checkoutText,
+          highest: String(highest),
+          tonPlus: String(tonPlus),
+          ton40Plus: String(ton40Plus),
+          max180: String(max180),
+        };
+      };
+
+      const s1 = calcPlayerStats(p1, 0);
+      const s2 = calcPlayerStats(p2, 1);
+
+      return {
+        p1Name: p1.profile.name,
+        p2Name: p2.profile.name,
+        rows: [
+          { label: '3-Dart Average', v1: s1.avg, v2: s2.avg, highlight: true },
+          { label: 'First-9 Average', v1: s1.first9Avg, v2: s2.first9Avg },
+          { label: 'Geworfene Darts', v1: s1.darts, v2: s2.darts },
+          { label: 'Checkout-Quote', v1: s1.checkoutQuote, v2: s2.checkoutQuote, highlight: true },
+          { label: 'Finish / Rest', v1: s1.checkoutText, v2: s2.checkoutText },
+          { label: 'Höchste Aufnahme', v1: s1.highest, v2: s2.highest },
+          { label: '100+ / 140+ / 180', v1: `${s1.tonPlus} / ${s1.ton40Plus} / ${s1.max180}`, v2: `${s2.tonPlus} / ${s2.ton40Plus} / ${s2.max180}` },
+        ],
+      };
     }
 
     function submitTurn(rawScore) {
@@ -1371,80 +1673,41 @@
       const current = state.match.players[idx];
       const newRemaining = current.score - score;
 
+      // Check Finish (0 Punkte) -> Checkout-Abfrage öffnen!
+      if (newRemaining === 0) {
+        if (!isValidCheckoutScore(current.score)) {
+          flashInputHint('Kein gültiges Double-Out Finish!', true);
+          return;
+        }
+        openCheckoutDetailsModal(idx, current.score);
+        return;
+      }
+
       state.match.history.push({
         playerIndex: idx,
         prevScore: current.score,
         prevLegPoints: current.legPoints,
         prevLegDarts: current.legDarts,
         prevLastScore: current.lastScore,
+        prevLegScoresLength: current.legScores.length,
         enteredScore: score,
+        dartsUsed: 3,
         wasBust: false,
+        wasCheckout: false,
       });
 
       const lastHistory = state.match.history[state.match.history.length - 1];
 
-      // Check Bust
+      // Check Bust (unter 0 oder genau 1 Rest)
       if (newRemaining < 0 || newRemaining === 1) {
         lastHistory.wasBust = true;
         current.legDarts += 3;
         current.lastScore = 'BUST';
+        current.legScores.push(0);
         DataStore.recordScore(current.profile.id, 0, 3);
         CallerFX.bust();
         showTransientBanner('BUST!', `${current.profile.name} überwirft – Rest bleibt ${current.score}`, 'rose');
         switchTurn();
-        return;
-      }
-
-      // Check Finish (0 Punkte)
-      if (newRemaining === 0) {
-        current.score = 0;
-        current.legPoints += score;
-        current.legDarts += 3;
-        current.lastScore = score;
-        current.legs += 1;
-        DataStore.recordScore(current.profile.id, score, 3);
-
-        const isMatchWon = current.legs >= state.match.legsToWin;
-        CallerFX.legWin(current.profile.name, isMatchWon);
-        state.inputBuffer = '';
-        renderGame();
-
-        const avg = ((current.legPoints / current.legDarts) * 3).toFixed(1);
-        const legScoreStand = `${state.match.players[0].legs} : ${state.match.players[1].legs} Legs`;
-
-        if (isMatchWon) {
-          showMatchOverlay({
-            badge: 'Match Shot! 🏆',
-            title: `${current.profile.name} gewinnt das Match!`,
-            subtitle: `Endstand: ${legScoreStand} • Leg-Average: ${avg} (${current.legDarts} Darts)`,
-            primaryText: 'Revanche starten',
-            secondaryText: 'Zur Startseite',
-            onPrimary: () => {
-              hideOverlay();
-              openBullScreen();
-            },
-            onSecondary: () => {
-              hideOverlay();
-              showScreen('screen-start');
-            },
-          });
-        } else {
-          showMatchOverlay({
-            badge: `Game Shot! • ${legScoreStand}`,
-            title: `${current.profile.name} holt Leg ${state.match.legNumber}!`,
-            subtitle: `Leg-Average: ${avg} (${current.legDarts} Darts) • Ziel: ${state.match.legsToWin} Legs`,
-            primaryText: 'Nächstes Leg starten',
-            secondaryText: 'Match beenden',
-            onPrimary: () => {
-              hideOverlay();
-              startNextLeg();
-            },
-            onSecondary: () => {
-              hideOverlay();
-              showScreen('screen-start');
-            },
-          });
-        }
         return;
       }
 
@@ -1453,6 +1716,7 @@
       current.legPoints += score;
       current.legDarts += 3;
       current.lastScore = score;
+      current.legScores.push(score);
       DataStore.recordScore(current.profile.id, score, 3);
       CallerFX.callScore(score);
       switchTurn();
@@ -1469,12 +1733,22 @@
       const last = state.match.history.pop();
       const target = state.match.players[last.playerIndex];
 
+      if (last.wasCheckout) {
+        target.legs = Math.max(0, target.legs - 1);
+        hideOverlay();
+      }
+
       target.score = last.prevScore;
       target.legPoints = last.prevLegPoints;
       target.legDarts = last.prevLegDarts;
       target.lastScore = last.prevLastScore;
+      target.legScores = target.legScores.slice(0, last.prevLegScoresLength);
 
-      DataStore.revertScore(target.profile.id, last.wasBust ? 0 : last.enteredScore, 3);
+      DataStore.revertScore(
+        target.profile.id,
+        last.wasBust ? 0 : last.enteredScore,
+        last.dartsUsed || 3
+      );
 
       state.match.activeIndex = last.playerIndex;
       state.inputBuffer = '';
@@ -1579,6 +1853,12 @@
         score1El.classList.replace('text-white', 'text-slate-300');
       }
 
+      // CHECK Button Status (nur aktiv, wenn Rest <= 170 und gültiges Finish)
+      const checkBtn = document.getElementById('btn-quick-check');
+      const canCheck = isValidCheckoutScore(activePlayer.score);
+      checkBtn.disabled = !canCheck;
+      checkBtn.textContent = canCheck ? `CHECK ${activePlayer.score}` : 'CHECK';
+
       // Personal Top-Scores Quick Grid
       document.getElementById('quick-scores-title').textContent = `Top-Scores • ${activePlayer.profile.name}`;
       const quickGrid = document.getElementById('quick-scores-grid');
@@ -1604,10 +1884,10 @@
     function flashInputHint(msg, isError = false) {
       const hint = document.getElementById('input-preview-hint');
       hint.textContent = msg;
-      hint.className = isError ? 'text-xs font-bold text-rose-400' : 'text-xs text-slate-400';
+      hint.className = isError ? 'text-xs font-bold text-rose-400 truncate block' : 'text-xs text-slate-400 truncate block';
       setTimeout(() => {
         hint.textContent = 'Tippe Punkte (0–180)';
-        hint.className = 'text-xs text-slate-400';
+        hint.className = 'text-xs text-slate-400 truncate block';
       }, 1800);
     }
 
@@ -1617,6 +1897,7 @@
       const badgeEl = document.getElementById('overlay-badge');
       const titleEl = document.getElementById('overlay-title');
       const subEl = document.getElementById('overlay-subtitle');
+      const statsBox = document.getElementById('overlay-stats-container');
       const actions = document.getElementById('overlay-actions');
 
       card.className = `bg-slate-900 border-2 border-${color}-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in`;
@@ -1624,6 +1905,7 @@
       badgeEl.textContent = badge;
       titleEl.textContent = title;
       subEl.textContent = 'Der nächste Spieler ist am Zug.';
+      statsBox.classList.add('hidden');
       actions.classList.add('hidden');
       overlay.classList.remove('hidden');
 
@@ -1633,21 +1915,43 @@
       }, 1250);
     }
 
-    function showMatchOverlay({ badge, title, subtitle, primaryText, secondaryText, onPrimary, onSecondary }) {
+    function showMatchOverlay({ badge, title, subtitle, stats, primaryText, secondaryText, onPrimary, onSecondary }) {
       const overlay = document.getElementById('overlay-banner');
       const card = document.getElementById('overlay-card');
       const badgeEl = document.getElementById('overlay-badge');
       const titleEl = document.getElementById('overlay-title');
       const subEl = document.getElementById('overlay-subtitle');
+      const statsBox = document.getElementById('overlay-stats-container');
+      const statsRows = document.getElementById('overlay-stats-rows');
       const actions = document.getElementById('overlay-actions');
       const btnPrim = document.getElementById('btn-overlay-primary');
       const btnSec = document.getElementById('btn-overlay-secondary');
 
-      card.className = 'bg-slate-900 border-2 border-orange-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in';
-      badgeEl.className = 'inline-block px-4 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-3';
+      card.className = 'bg-slate-900 border-2 border-orange-500 rounded-3xl p-6 md:p-7 max-w-2xl w-full text-center shadow-2xl pop-in';
+      badgeEl.className = 'inline-block px-4 py-1 rounded-full bg-orange-500/20 text-orange-400 text-xs font-extrabold uppercase tracking-widest mb-2';
       badgeEl.textContent = badge;
       titleEl.textContent = title;
       subEl.textContent = subtitle;
+
+      if (stats) {
+        document.getElementById('stat-header-p1').textContent = stats.p1Name;
+        document.getElementById('stat-header-p2').textContent = stats.p2Name;
+        statsRows.innerHTML = stats.rows
+          .map(
+            (r) => `
+            <div class="grid grid-cols-12 items-center px-4 py-2 ${r.highlight ? 'bg-slate-900/70' : ''}">
+              <div class="col-span-4 font-mono font-bold ${r.highlight ? 'text-white text-sm md:text-base' : 'text-slate-200'}">${r.v1}</div>
+              <div class="col-span-4 text-center text-[11px] md:text-xs font-semibold text-slate-400">${r.label}</div>
+              <div class="col-span-4 text-right font-mono font-bold ${r.highlight ? 'text-white text-sm md:text-base' : 'text-slate-200'}">${r.v2}</div>
+            </div>
+          `
+          )
+          .join('');
+        statsBox.classList.remove('hidden');
+      } else {
+        statsBox.classList.add('hidden');
+      }
+
       btnPrim.textContent = primaryText;
       btnSec.textContent = secondaryText;
 
@@ -1712,6 +2016,34 @@
       // Game Actions
       document.getElementById('btn-undo').addEventListener('click', undoLastTurn);
       document.getElementById('btn-reset-leg').addEventListener('click', resetCurrentLeg);
+      document.getElementById('btn-quick-check').addEventListener('click', triggerQuickCheck);
+
+      // Checkout Details Modal Events
+      document.querySelectorAll('.chk-dart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.getAttribute('data-darts'));
+          if (d < state.pendingCheckout.minDarts) return;
+          state.pendingCheckout.dartsUsed = d;
+          renderCheckoutDetailsModal();
+        });
+      });
+
+      document.getElementById('btn-attempts-minus').addEventListener('click', () => {
+        if (state.pendingCheckout.checkoutAttempts > 1) {
+          state.pendingCheckout.checkoutAttempts -= 1;
+          renderCheckoutDetailsModal();
+        }
+      });
+
+      document.getElementById('btn-attempts-plus').addEventListener('click', () => {
+        if (state.pendingCheckout.checkoutAttempts < 99) {
+          state.pendingCheckout.checkoutAttempts += 1;
+          renderCheckoutDetailsModal();
+        }
+      });
+
+      document.getElementById('btn-cancel-checkout-modal').addEventListener('click', closeCheckoutDetailsModal);
+      document.getElementById('btn-confirm-checkout-modal').addEventListener('click', confirmCheckoutAndFinishLeg);
 
       // Keypad Numbers
       document.querySelectorAll('.num-btn').forEach((btn) => {
