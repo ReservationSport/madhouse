@@ -1503,19 +1503,20 @@
     /**
      * Abfrage der Doppel-Versuche bei Rest <= 50 (Nicht-Finish oder Bust)
      */
-    function openDoubleAttemptsModal(playerIndex, score, isBust) {
-      const player = state.match.players[playerIndex];
-      state.pendingNonFinishTurn = { playerIndex, score, isBust };
+    function openDoubleAttemptsModal(playerIndex, score, isBust, newRemaining) {
+  const player = state.match.players[playerIndex];
+  state.pendingNonFinishTurn = { playerIndex, score, isBust };
 
-      document.getElementById('double-attempts-title').textContent =
-        `${player.profile.name} (Rest ${player.score})`;
-      document.getElementById('double-attempts-subtitle').textContent = isBust
-        ? 'Überworfen – wie viele Darts gingen davor aufs Doppel?'
-        : `Neuer Rest: ${player.score - score} • Wie viele Darts gingen aufs Doppel?`;
+  document.getElementById('double-attempts-title').textContent =
+    `${player.profile.name} (Rest ${newRemaining})`;
+  document.getElementById('double-attempts-subtitle').textContent = isBust
+    ? 'Überworfen – wie viele Darts gingen davor aufs Doppel / Bull?'
+    : `Von ${player.score} auf ${newRemaining} – wie viele Darts gingen aufs Doppel / Bull?`;
 
-      document.getElementById('modal-double-attempts').classList.remove('hidden');
-    }
+  document.getElementById('modal-double-attempts').classList.remove('hidden');
+}
 
+    
     function closeDoubleAttemptsModal() {
       document.getElementById('modal-double-attempts').classList.add('hidden');
     }
@@ -1801,17 +1802,21 @@
         return;
       }
 
-      const isBust = newRemaining < 0 || newRemaining === 1;
+  const isBust = newRemaining < 0 || newRemaining === 1;
 
-      // 2. Wenn Spieler zu Beginn der Aufnahme <= 50 Punkte hatte -> Doppel-Versuche abfragen!
-      if (current.score <= 50) {
-        openDoubleAttemptsModal(idx, score, isBust);
-        return;
-      }
+// 2. Wenn Start-Score <= 50 ODER neuer Restscore <= 50 (z. B. 100 -> 49 über Bull) -> Doppel-Versuche abfragen!
+if (!isBust && (current.score <= 50 || newRemaining <= 50)) {
+  openDoubleAttemptsModal(idx, score, isBust, newRemaining);
+  return;
+}
 
-      // 3. Normaler Wurf (> 50 Rest zu Beginn der Aufnahme)
-      commitRegularOrBustTurn(idx, score, isBust, 0);
-    }
+if (isBust && current.score <= 50) {
+  openDoubleAttemptsModal(idx, score, isBust, current.score);
+  return;
+}
+
+// 3. Normaler Wurf ohne Doppel-Versuch
+commitRegularOrBustTurn(idx, score, isBust, 0);
 
     function commitRegularOrBustTurn(idx, score, isBust, doubleAttemptsAdded = 0) {
       const current = state.match.players[idx];
